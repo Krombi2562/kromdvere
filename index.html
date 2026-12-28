@@ -149,6 +149,15 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #otazka.je span{opacity:1;transform:none;filter:none;transition:opacity .4s,transform .5s cubic-bezier(.2,.9,.3,1),filter .4s;transition-delay:calc(var(--i)*70ms)}
 #volby button{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
+/* boss: odpočet */
+#odpocet{position:fixed;bottom:calc(20px + var(--b));left:50%;transform:translateX(-50%);width:min(540px,calc(100vw - 36px));padding:10px 22px 16px;background:rgba(20,5,14,.9);display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 18px;pointer-events:none;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);animation:o-vjezd .4s both}
+#odpocet[hidden]{display:none}
+#odpocet span{font:800 20px/1 Tektur,sans-serif;color:var(--zlata)}
+#odpocet b{font:900 46px/1 Tektur,sans-serif;color:#fff;font-variant-numeric:tabular-nums;min-width:1.3em;text-align:right}
+#odpocet div{grid-column:1/-1;height:12px;background:#3a1626}#odpocet i{display:block;height:100%;background:var(--zlata);transform-origin:0 50%}
+#odpocet.malo b{color:#ff5a70}#odpocet.malo i{background:var(--cerv)}
+@keyframes o-vjezd{from{opacity:0}}
+
 /* prohra */
 #prohra{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:20px;pointer-events:none;visibility:hidden}
 #prohra.je{visibility:visible}
@@ -186,6 +195,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   #otazka{margin-top:16px;font-size:clamp(28px,8.6vw,44px)}#otazka.dlouha{font-size:clamp(20px,6.3vw,34px)}#otazka.nejdelsi{font-size:clamp(17px,5.2vw,28px)}
 }
 @media(max-height:480px) and (orientation:landscape){
+  #odpocet{bottom:calc(6px + var(--b));width:380px;padding:4px 16px 9px;gap:3px 14px}#odpocet span{font-size:15px}#odpocet b{font-size:28px}#odpocet div{height:7px}
   #odmena{top:auto;bottom:10px;left:calc(18px + var(--l));right:auto;margin:0;transform:none;font-size:15px}
   .s-obsah{grid-template-columns:150px minmax(0,1fr)}#s-seznam{gap:4px}#s-seznam label{min-height:40px}#s-zavrit{height:44px;margin-top:10px}#v-satna{top:calc(6px + var(--t))}.i-lista{top:calc(6px + var(--t))}
   #intro{padding-bottom:calc(8px + var(--b))}#kod-panel{width:min(560px,100%);padding:10px 20px 4px;display:grid;grid-template-columns:1fr 170px;gap:0 12px}
@@ -266,7 +276,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
 <button id="cela" type="button" title="Celá obrazovka" aria-label="Celá obrazovka"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="vets" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="mens" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
 
-<div id="prohra"><p>ŠPATNÉ DVEŘE!</p><p>Vracíš se na začátek…</p></div>
+<div id="odpocet" role="timer" aria-label="Čas na odpověď" hidden><span>SOUBOJ S BOSSEM</span><b id="o-cislo">15</b><div><i id="o-pruh"></i></div></div>
+
+<div id="prohra"><p id="p-text">ŠPATNÉ DVEŘE!</p><p>Vracíš se na začátek…</p></div>
 
 <div id="odmena" role="status" hidden></div>
 <dialog id="satna" aria-labelledby="s-nadpis">
@@ -5530,13 +5542,14 @@ const POSES = [
   (f, b) => { const w = sway(b); f.root.rotation.z = PI + w * .07; f.root.position.y = (35 + hop(b) * 1.5) * PX; f.ar.rotation.z = PI - .12; f.al.rotation.z = PI + .12; f.ll.rotation.set(w * .5, 0, -.35 - hop(b) * .4); f.lr.rotation.set(-w * .5, 0, .35 + hop(b) * .4); f.head.rotation.x = -.25; },   // tanec ve stojce
   (f, b) => { const w = sway(b), r = Math.max(0, w), l = Math.max(0, -w); f.lr.rotation.z = .08 + r * 1.15; f.ll.rotation.z = -.08 - l * 1.15; f.root.rotation.z = (r - l) * .2; f.ar.rotation.z = .4 + l * 1.7; f.al.rotation.z = -.4 - r * 1.7; f.root.position.y = Math.abs(w) * 2 * PX; f.head.rotation.z = (l - r) * .15; },   // kopy do stran
   (f, b) => { const g = b * PI / 2; f.root.rotation.set(-PI / 2, 0, g); f.root.position.set(16 * Math.sin(g) * PX, 4.2 * PX, 16 * Math.cos(g) * PX); f.ar.rotation.z = 1.4; f.al.rotation.z = -1.4; f.ll.rotation.set(-.25 - hop(b) * .8, 0, -.45); f.lr.rotation.set(-.25 - hop(b + .5) * .8, 0, .45); },   // breakdance na zádech
-  (f, b) => { const u = (snap(b) + 1) / 2, w = snap(b); f.ar.rotation.set(mix(-.5, 0, u), 0, mix(-.7, 2.55, u)); f.al.rotation.z = -.75; f.root.rotation.z = w * .08; f.root.position.x = w * 1.5 * PX; f.lr.rotation.z = .25; f.ll.rotation.z = -.12 - u * .1; f.head.rotation.set(-.1, mix(-.3, .3, u), 0); },   // disko
+  (f, b) => { const w = sway(b), r = Math.max(0, w), l = Math.max(0, -w); f.ar.rotation.x = -1.5 - w * 1.45; f.al.rotation.x = -1.5 + w * 1.45; f.lr.rotation.x = -r * .8; f.ll.rotation.x = -l * .8; f.root.rotation.z = w * .035; f.head.rotation.set(.12 + hop(b) * .12, 0, -w * .12); },   // boss dupe a mává pěstmi; ruce drží u těla, ať nezakryje odpovědi
   (f, b) => { const w = sway(b); f.root.position.y = hop(b) * 3 * PX; f.root.rotation.y = w * .3; f.ar.rotation.z = 1.9 + w * .8; f.al.rotation.z = -1.9 + w * .8; },   // tančí v poháru
 ];
 // reakce na dveře; t = vteřiny od kliknutí
 const REACT = {
   jo(f, t) { const h = Math.abs(Math.sin(t * 7)); f.root.position.y = h * 8 * PX; f.root.rotation.y = smooth(.1, .9, t) * TAU; f.ar.rotation.z = 2.75 - h * .35; f.al.rotation.z = -2.75 + h * .35; f.ll.rotation.z = -.1 - h * .35; f.lr.rotation.z = .1 + h * .35; f.head.rotation.x = -.15; },   // jásá
   hlava(f, t) { const w = Math.sin(t * 9); f.ar.rotation.set(-2.55, 0, -.42); f.al.rotation.set(-2.55, 0, .42); f.head.rotation.set(.3, w * .4, 0); f.root.rotation.x = .1; f.lr.rotation.z = .1; f.ll.rotation.z = -.1; },   // chytne se za hlavu
+  porazen(f, t) { const k = smooth(.15, 1.15, t); f.root.scale.setScalar(1 - .82 * k); f.root.rotation.y = k * TAU * 2; f.ar.rotation.set(-2.55, 0, -.42); f.al.rotation.set(-2.55, 0, .42); f.head.rotation.set(.3, Math.sin(t * 9) * .4, 0); },   // boss se scvrkne
   smich(f, t) { const w = Math.abs(Math.sin(t * 11)); f.ar.rotation.set(-1.5 + w * .08, 0, 0); f.al.rotation.set(-1, 0, .8); f.root.rotation.x = -.12 - w * .06; f.root.position.y = w * 1.2 * PX; f.head.rotation.set(-.22 + w * .12, 0, Math.sin(t * 5) * .12); f.lr.rotation.z = .12; f.ll.rotation.z = -.12; },   // ukazuje na hráče a směje se
 };
 // oblečky: kvádry [šířka, výška, hloubka, x, y, z, barva] v kostičkách
@@ -5547,30 +5560,31 @@ const outfit = new Set(), WEAR = {
   kebab: [[3.6, 3.6, 3.2, 0, -9.4, 3.4, '#e8ebf5'], [3.1, 3.1, 3.4, 0, -9.4, 6.2, '#e3a556'], [2.5, .9, 1, 0, -8.6, 8.2, '#3fbf3a'], [1.2, .9, 1.1, -.7, -9.6, 8.2, '#8a4a20'], [1.2, .9, 1.1, .7, -9.6, 8.2, '#e8402a'], [2.4, .8, .9, 0, -10.4, 8.1, '#fff4d8']],
   plast: [[11, 17, .5, 0, -8.5, 0, '#d3122f'], [11, 1, .7, 0, -16.6, 0, '#ffc21a'], [8.8, 1.2, 1, 0, -.4, .5, '#ffc21a']],
 };
+WEAR.rohy = [-1, 1].flatMap(s => [[2, 2.4, 2, s * 3, 9, 1, '#3a0610'], [1.6, 2, 1.6, s * 4, 10.9, 1, '#8a0f1c'], [1, 1.6, 1, s * 4.6, 12.5, 1, '#ff5a3a'], [2.2, 1.3, .4, s * 2, 3.5, 4.1, '#fff27a'], [.8, 1.3, .3, s * 1.6, 3.5, 4.3, '#b00010'], [2.8, .7, .7, s * 2, 4.6, 4.3, '#1c0208']]);   // jen pro bosse
 function wear(list, mat) {
   const parts = list.map(([w, h, d, x, y, z, col]) => { const g = new THREE.BoxGeometry(w * PX, h * PX, d * PX).translate(x * PX, y * PX, z * PX), c = new THREE.Color(col), a = new Float32Array(72); for (let i = 0; i < 72; i += 3) c.toArray(a, i); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; });
   const m = new THREE.Mesh(mergeGeometries(parts), mat); parts.forEach(g => g.dispose()); m.castShadow = true; return m;
 }
-function makeFigure(pose, x, z, turn, scale = 1) {
+function makeFigure(pose, x, z, turn, scale = 1, boss = false) {
   if (!figTex) return null;
-  const mat = new THREE.MeshStandardMaterial({ map: figTex, roughness: .85, metalness: 0, emissive: '#ffffff', emissiveMap: figTex, emissiveIntensity: .3 });
+  const mat = new THREE.MeshStandardMaterial({ map: figTex, roughness: .85, metalness: 0, color: boss ? '#ffb0a8' : '#ffffff', emissive: boss ? '#ff7a66' : '#ffffff', emissiveMap: figTex, emissiveIntensity: boss ? .4 : .3 });
   const group = new THREE.Group(), root = new THREE.Group(); group.position.set(x, 0, z); group.rotation.y = turn; group.scale.setScalar(scale); group.add(root);
   const joint = (px, py, mesh, dy) => { const j = new THREE.Group(); j.position.set(px * PX, py * PX, 0); mesh.position.y = dy * PX; j.add(mesh); root.add(j); return j; };
   const limb = (x0, y0, foot) => { const r = [x0, y0, 4, 12]; return figPart(mat, 4, 12, 4, [r, r, [x0, y0, 4, 1], [x0, foot, 4, 1], r, [x0 + 4, y0, -4, 12]]); };
   const body = figPart(mat, 8, 12, 4, [[19, 9, 2, 12], [13, 9, 2, 12], [13, 9, 2, 1], [13, 20, 4, 1], [13, 9, 8, 12], [13, 13, 8, 8]]); body.position.y = 18 * PX; root.add(body);
-  const f = { group, root,
+  const f = { group, root, boss,
     head: joint(0, 24, figPart(mat, 8, 8, 8, [[20, 1, 1, 8], [13, 1, 1, 8], [14, 1, 4, 1], [13, 8, 2, 1], [13, 1, 8, 8], [13, 1, 1, 3]]), 4),
     al: joint(-6, 22, limb(9, 9, 20), -4), ar: joint(6, 22, limb(21, 9, 20), -4), ll: joint(-2, 12, limb(13, 21, 32), -6), lr: joint(2, 12, limb(17, 21, 32), -6),
     mood: null, t0: null, react(m) { this.mood = m; this.t0 = null; },
-    dress() { for (const k in items) items[k].visible = outfit.has(k); },
+    dress() { for (const k in items) items[k].visible = boss || outfit.has(k); },
     update(t) {
       for (const j of [root, f.head, f.al, f.ar, f.ll, f.lr]) j.rotation.set(0, 0, 0); root.position.set(0, 0, 0);
       if (f.mood) { f.t0 ??= t; REACT[f.mood](f, CALM ? .3 : t - f.t0); } else POSES[pose](f, CALM ? .5 : beatOf(t));
       cape.rotation.x = pose === 9 && !f.mood ? 0 : pose === 3 && !f.mood ? .8 : .16 + (CALM ? 0 : Math.sin(t * 4) * .06);
     } };
   const wm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .05 }), items = {}, cape = new THREE.Group();
-  for (const k in WEAR) items[k] = wear(WEAR[k], wm);
-  f.head.add(items.bryle, items.koruna); f.ar.add(items.kebab); cape.position.set(0, 24 * PX, -2.5 * PX); cape.add(items.plast); root.add(cape);
+  for (const k of boss ? ['rohy', 'plast'] : ['bryle', 'koruna', 'kebab', 'plast']) items[k] = wear(WEAR[k], wm);
+  boss ? f.head.add(items.rohy) : (f.head.add(items.bryle, items.koruna), f.ar.add(items.kebab)); cape.position.set(0, 24 * PX, -2.5 * PX); cape.add(items.plast); root.add(cape);
   f.dress(); f.update(0); return f;
 }
 
@@ -5614,7 +5628,7 @@ function* roomSteps(index, answers, x, z, entry) {
   }
   yield;
   // na počítači stojí střídavě u levé a pravé stěny, na úzkém displeji uprostřed před dveřmi
-  const fs = index & 1 ? -1 : 1, fig = gap > 2.1 ? makeFigure(index, fs * 4.75, 2.3, -fs * .3) : makeFigure(index, 0, 5, 0, .62);
+  const fs = index & 1 ? -1 : 1, fig = index === 10 ? makeFigure(index, 0, 1.15, 0, gap > 2.1 ? (innerHeight < 480 ? 1.95 : 2.2) : gap > 1.7 ? 1.8 : 1.45, true) : gap > 2.1 ? makeFigure(index, fs * 4.75, 2.3, -fs * .3) : makeFigure(index, 0, 5, 0, .62);
   if (fig) group.add(fig.group);
   scene.add(group);
   return { kind: 'room', index, fig, th, group, x, z, D, gap, doors, op, mats: m,
@@ -5974,11 +5988,12 @@ const zamichej = pole => { const p = [...pole]; for (let i = p.length - 1; i > 0
 // nové losování pro každý pokus; první otázka je vždy jiná než minule
 const vylosuj = minule => { const p = zamichej(OTAZKY); if (minule && p[0] === minule[0]) p.push(p.shift()); return p.slice(0, MISTNOSTI); };
 const $ = id => document.getElementById(id);
-const game = { state: 'load', room: null, next: null, index: 0, time: 0, running: false, errors: 0, correct: 0, attempt: 1, order: [] };
+const BOSS_CAS = 15, BOSS_TEMPO = 1.18;                 // vteřiny na poslední otázku a zrychlení hudby
+const game = { left: 0, state: 'load', room: null, next: null, index: 0, time: 0, running: false, errors: 0, correct: 0, attempt: 1, order: [] };
 
 /* ---------- zvuk: vše se syntetizuje přímo v prohlížeči ---------- */
 const sound = (() => {
-  let ctx, master, wet, noiseBuf, pad, padGain, muted = false, loop = null, music = null, wantMusic = false; const voices = {}, lastVoice = {};
+  let ctx, master, wet, noiseBuf, pad, padGain, muted = false, loop = null, music = null, wantMusic = false, rate = 1; const voices = {}, lastVoice = {};
   try { muted = localStorage.getItem('kromdvere-ticho') === '1'; } catch {}
   function start() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
@@ -6034,12 +6049,14 @@ const sound = (() => {
   const MUSIC_V = .7;
   function playMusic() {
     wantMusic = true; if (!ctx || !loop || music) return; const o = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + .03;
-    o.buffer = loop; o.loop = true; g.gain.value = MUSIC_V; o.connect(g).connect(master); o.start(t); music = { o, g, t }; padGain.gain.cancelScheduledValues(t); padGain.gain.setTargetAtTime(.012, t, .3);
+    o.buffer = loop; o.loop = true; o.playbackRate.value = rate; g.gain.value = MUSIC_V; o.connect(g).connect(master); o.start(t); music = { o, g, t, b: 0 }; padGain.gain.cancelScheduledValues(t); padGain.gain.setTargetAtTime(.012, t, .3);
   }
   function stopMusic() {                               // po chybě hudba „zpomalí“ jako vypnutý gramofon
     wantMusic = false; if (!music) return; const { o, g } = music, t = ctx.currentTime; music = null;
-    o.playbackRate.setValueAtTime(1, t); o.playbackRate.linearRampToValueAtTime(.3, t + .55); g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t + .15, .13); o.stop(t + 1); padGain.gain.setTargetAtTime(.075, t, 1);
+    o.playbackRate.setValueAtTime(rate, t); o.playbackRate.linearRampToValueAtTime(.3, t + .55); g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t + .15, .13); o.stop(t + 1); padGain.gain.setTargetAtTime(.075, t, 1);
   }
+  const beatNow = () => music.b + Math.max(0, ctx.currentTime - music.t) * rate / SPB;
+  function tempo(r) { if (r === rate) return; if (music) { music.b = beatNow(); music.t = Math.max(music.t, ctx.currentTime); music.o.playbackRate.setValueAtTime(r, ctx.currentTime); } rate = r; }   // rytmus postavičky přitom neskočí
   function duck(t, d, k = .35) { if (!music) return; const g = music.g.gain, s = ctx.currentTime + t; g.setTargetAtTime(MUSIC_V * k, s, .04); g.setTargetAtTime(MUSIC_V, s + d, .18); }   // ztiší hudbu pod hláškou
   document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
   function voice(name, t = 0, v = 1.5) {
@@ -6062,7 +6079,11 @@ const sound = (() => {
   }
   return {
     start, voice, playMusic, stopMusic, get loop() { return loop; }, get playing() { return !!music; },
-    beat(t) { return music && ctx.state === 'running' ? Math.max(0, ctx.currentTime - music.t) / SPB : t / SPB; },
+    beat(t) { return music && ctx.state === 'running' ? beatNow() : t / SPB; },
+    tempo, get rate() { return rate; },
+    tick(n) { tone(n <= 5 ? 1320 : 760, { d: .07, type: 'square', v: n <= 5 ? .09 : .035, w: .2 }); if (n <= 5) tone(660, { t: .12, d: .06, type: 'square', v: .05, w: .2 }); },
+    stomp() { tone(95, { d: .7, to: 26, v: .8 }); noise({ d: .45, f: 700, to: 70, v: .6, type: 'lowpass' }); [110, 116.5, 165].forEach(f => tone(f, { t: .08, d: 1.1, type: 'sawtooth', v: .07, w: .8 })); },
+    bossDown() { tone(620, { d: 1, to: 70, type: 'square', v: .09, w: .5 }); [392, 330, 262, 196].forEach((f, i) => tone(f, { t: i * .16, d: .22, type: 'triangle', v: .14 })); },
     get muted() { return muted; },
     toggle() { muted = !muted; start(); if (master) master.gain.setTargetAtTime(muted ? 0 : .8, ctx.currentTime, .03); try { localStorage.setItem('kromdvere-ticho', muted ? '1' : '0'); } catch {} return muted; },
     mood(i) { if (pad) { const root = 55 * Math.pow(2, [0, 3, -2, 5, 1, 7, -4, 3, 0, -2, 5, 0][i % 12] / 12); pad.forEach(p => p.o.frequency.setTargetAtTime(root * p.r, ctx.currentTime, 1.2)); } },
@@ -6162,6 +6183,7 @@ function* nextSteps() {                                // další místnost se s
   const r = game.room, last = r.index === MISTNOSTI - 1, D = last ? 15 : ROOM.D;
   const x = r.x + (r.correct ? 1 : -1) * r.gap, z = r.z - WALL_T - TUNNEL - D;
   const n = yield* last ? winSteps(x, z, r.op) : roomPlan(r.index + 1, x, z, r.op);
+  if (n.fig?.boss) n.fig.group.position.y = ROOM.H + .3;   // boss čeká nad stropem
   n.group.visible = false; yield; warm(n); game.next = n;
 }
 function warm(r) {
@@ -6189,9 +6211,17 @@ async function travel(from, to, doorX, dur) {          // průjezd kamery dveřm
 }
 function onArrive(to) {
   sound.mood(to.index ?? 11);
-  sound.playMusic(); if (to.kind === 'room') { game.index = to.index; showQuestion(); }
+  sound.playMusic(); const boss = to.kind === 'room' && to.fig?.boss; sound.tempo(boss ? BOSS_TEMPO : 1);
+  if (boss) { const g = to.fig.group, y0 = g.position.y; tween(.42, p => g.position.y = y0 * (1 - p), t => t * t, .4).then(() => { sound.stomp(); cam.shake = Math.max(cam.shake, .6); }); }
+  if (to.kind === 'room') { game.index = to.index; showQuestion(); }
 }
+/* ---------- boss v poslední místnosti: odpočet ---------- */
+function bossPanel(on) { $('odpocet').hidden = !on; if (on) paintBoss(); }
+function paintBoss() { const n = Math.ceil(game.left), e = $('o-cislo'); if (e.textContent !== String(n)) { e.textContent = n; $('odpocet').classList.toggle('malo', n <= 5); if (n < BOSS_CAS) sound.tick(n); } $('o-pruh').style.transform = `scaleX(${game.left / BOSS_CAS})`; }
+function stepBoss(dt) { if (game.state !== 'play' || game.index !== MISTNOSTI - 1) return; game.left = Math.max(0, game.left - dt); if (game.left) paintBoss(); else timeUp(); }
+function timeUp() { game.state = 'busy'; game.room.doors.forEach(x => x.hoverT = 0); document.body.style.cursor = ''; labelButtons(); bossPanel(false); fail(null); }
 function beginRoom() {
+  const boss = game.index === MISTNOSTI - 1; game.left = BOSS_CAS; bossPanel(boss); if (boss) $('hlaseni').textContent += ` Boss! Na odpověď máš ${BOSS_CAS} sekund.`;
   game.state = 'play'; game.running = true; layoutCheck(); labelButtons(); pointerCheck();
   setTimeout(() => { if (game.state === 'play' && !game.next) prepareNext(); }, 250);
 }
@@ -6230,8 +6260,8 @@ async function choose(i) {
   if (i === game.room.correct) finishNext();
   game.state = 'busy'; const r = game.room, d = r.doors[i], other = r.doors[1 - i];
   r.doors.forEach(x => x.hoverT = 0); document.body.style.cursor = ''; labelButtons();
-  if (i !== r.correct) return fail(d);
-  game.correct++; r.fig?.react('jo'); d.status = 1; sound.right(); sound.voice('spravne', .15); setProgress(game.correct);
+  bossPanel(false); if (i !== r.correct) return fail(d);
+  game.correct++; r.fig?.react(r.fig.boss ? 'porazen' : 'jo'); if (r.fig?.boss) sound.bossDown(); d.status = 1; sound.right(); sound.voice('spravne', .15); setProgress(game.correct);
   if (r.index === MISTNOSTI - 1) game.running = false;
   $('otazka').classList.remove('je'); other.power *= .5;
   sound.unlock(); tween(.5, p => d.lock.turn(p));
@@ -6247,8 +6277,8 @@ async function choose(i) {
 }
 
 async function fail(d) {
-  game.running = false; game.errors++; d.status = -1; d.shake = 1; cam.shake = 1; const room = game.room; room.setAlarm(1); room.fig?.react(Math.random() < .5 ? 'hlava' : 'smich'); sound.lose(); renderHud();
-  $('chyby-box').classList.add('bum'); $('otazka').classList.remove('je'); $('prohra').classList.add('je'); $('hlaseni').textContent = 'Špatné dveře! Vracíš se na začátek…';
+  game.running = false; game.errors++; if (d) { d.status = -1; d.shake = 1; } cam.shake = 1; const room = game.room; room.setAlarm(1); room.fig?.react(!room.fig.boss && Math.random() < .5 ? 'hlava' : 'smich'); sound.lose(); renderHud();
+  $('chyby-box').classList.add('bum'); $('otazka').classList.remove('je'); $('p-text').textContent = d ? 'ŠPATNÉ DVEŘE!' : 'ČAS VYPRŠEL!'; $('prohra').classList.add('je'); $('hlaseni').textContent = (d ? 'Špatné dveře!' : 'Čas vypršel!') + ' Vracíš se na začátek…';
   const u = lens.uniforms; u.uCA.value = .012;
   tween(2, (e, raw) => {                               // maják: nejvýš 2 pulzy za sekundu (bezpečné i pro citlivé oči)
     const b = CALM ? .7 : Math.pow(Math.abs(Math.cos(raw * Math.PI * 3)), 1.4);
@@ -6262,14 +6292,14 @@ async function fail(d) {
 async function restart() {                             // zpět do první místnosti, bez nového zadání kódu
   dropNext(); game.room.dispose();
   game.correct = 0; game.index = 0; game.time = 0; lastSides = []; game.order = vylosuj(game.order); cam.shake = 0;
-  const r = game.room = buildRoom(0, 0, 0, { w: DOOR_W + .36, h: DOOR_H + .2 }); rigs[rig].level = 0; attachRig(r).level = 1; setMood(r.th, r.th, 0); sound.mood(0); sound.playMusic();
+  const r = game.room = buildRoom(0, 0, 0, { w: DOOR_W + .36, h: DOOR_H + .2 }); rigs[rig].level = 0; attachRig(r).level = 1; setMood(r.th, r.th, 0); sound.mood(0); sound.tempo(1); sound.playMusic();
   const q = restPose(r), z0 = r.D + 2; applyPose(q); cam.p.z = z0; setProgress(0); renderHud(); showQuestion(); $('hud').classList.add('je');
   tween(.6, p => lens.uniforms.uFade.value = p, ease.out);
   await tween(1.5, p => { cam.p.z = THREE.MathUtils.lerp(z0, q.p.z, p); }, ease.out); applyPose(restPose(r)); beginRoom();
 }
 
 function victory(r) {
-  game.state = 'win'; r.party = true; sound.win(); sound.voice('vyhra', 2.2); $('hud').classList.remove('je');
+  game.state = 'win'; bossPanel(false); r.party = true; sound.win(); sound.voice('vyhra', 2.2); $('hud').classList.remove('je');
   tween(.9, p => { lens.uniforms.uFC.value.set('#ffd27a'); lens.uniforms.uFlash.value = CALM ? 0 : .75 * (1 - p); }, ease.out);
   $('v-chyby').textContent = game.errors; $('v-cas').textContent = clock(game.time, true); $('v-pokusy').textContent = game.attempt;
   wardrobe.win(); const old = best.get(), rec = !old || game.time < old; if (rec) best.set(game.time);
@@ -6441,7 +6471,7 @@ addEventListener('resize', () => {
 let clockT = 0, last = 0;
 function frame(raw) {
   const dt = Math.min(raw, .05); clockT += dt; stepBuild(); stepTweens(Math.min(raw, .1));
-  if (game.running && raw < 2) { game.time += raw; $('cas').textContent = clock(game.time); }
+  if (game.running && raw < 2) { game.time += raw; $('cas').textContent = clock(game.time); stepBoss(raw); }
   game.room?.update(clockT, dt); if (game.next?.group.visible) game.next.update(clockT, dt);
   updateCamera(clockT, dt); rigs.forEach(r => r.update());
   mirror.position.x = camera.position.x; mirror.position.z = camera.position.z - 8;
