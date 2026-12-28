@@ -5682,19 +5682,29 @@ function watchQuality(raw) {                          // pomalé zařízení => 
    KROMDVEŘE – HRA (otázky, průběh, zvuk, ovládání)
    ===================================================================== */
 const PRISTUPOVY_KOD = 'krombinej';
-// [otázka, správná odpověď, špatná odpověď] – strany dveří se losují
+const MISTNOSTI = 11;                                  // kolik otázek se vylosuje do jednoho pokusu
+// [otázka, správná odpověď, špatná odpověď] – pořadí i strany dveří se losují
 const OTAZKY = [
-  ['Co je lepší?', 'Krombox', 'Roblox'],
-  ['Koho má Kryštof rád?', 'Svobodu', 'Emu'],
-  ['Co Tonda miluje lízat?', 'Párky', 'Klobásy'],
-  ['Na co je Maty?', 'Na nohy', 'Na ruce'],
-  ['Co je větší díra?', 'Bratislava', 'Brno'],
-  ['Co Marťan rád používá?', 'Svůj křišťál', 'Mrkev'],
-  ['Co je lepší?', 'Valorant', 'CS2'],
-  ['Kdo je lepší?', 'Ariana Grande', 'Lady Gaga'],
-  ['Co je lepší?', 'AMD', 'NVIDIA'],
-  ['Ti, co hrají s brokovnicí, jsou…', 'Noobi', 'Profíci'],
-  ['Co je lepší?', 'Párek v rohlíku', 'Sophie Rein'],
+  ['Co má víc nohou?', 'Stonožka', 'Pavouk'],
+  ['Která planeta je větší?', 'Jupiter', 'Mars'],
+  ['Co nepatří na pizzu?', 'Ananas', 'Sýr'],
+  ['Kdo doma opravdu velí?', 'Kočka', 'Pes'],
+  ['Kolik srdcí má chobotnice?', 'Tři', 'Jedno'],
+  ['Kdo běhá rychleji?', 'Gepard', 'Zebra'],
+  ['Co váží víc?', 'Dvě kila peří', 'Kilo železa'],
+  ['Kdy je nejlepší vstávat?', 'V poledne', 'V šest ráno'],
+  ['Co patří k filmu?', 'Popcorn', 'Brokolice'],
+  ['Kdo umí spát ve stoje?', 'Kůň', 'Ježek'],
+  ['Co udělá správný hráč po prohře?', 'Dá si další', 'Jde spát'],
+  ['Jaké je hlavní město Austrálie?', 'Canberra', 'Sydney'],
+  ['Jaký je nejhorší zvuk na světě?', 'Budík', 'Déšť'],
+  ['Kdo snědl poslední řízek?', 'Děda', 'Pes'],
+  ['Co patří ke svíčkové?', 'Knedlík', 'Hranolky'],
+  ['Který měsíc má nejmíň dní?', 'Únor', 'Duben'],
+  ['Čím se opraví každý počítač?', 'Restartem', 'Kladivem'],
+  ['Co se vždycky ztratí v pračce?', 'Ponožka', 'Kalhoty'],
+  ['Kde najdeš Sněžku?', 'V Krkonoších', 'Na Šumavě'],
+  ['Co roste na stromě?', 'Jablko', 'Brambora'],
 ];
 
 const zamichej = pole => { const p = [...pole]; for (let i = p.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [p[i], p[j]] = [p[j], p[i]]; } return p; };
@@ -5822,7 +5832,7 @@ function buildRoom(i, x, z, entry, side = drawSide(i)) {
   r.correct = side; r.entry = entry; return r;
 }
 function prepareNext() {                               // další místnost se staví dopředu a zůstává skrytá
-  const r = game.room, last = r.index === OTAZKY.length - 1, D = last ? 15 : ROOM.D;
+  const r = game.room, last = r.index === MISTNOSTI - 1, D = last ? 15 : ROOM.D;
   const x = r.x + (r.correct ? 1 : -1) * r.gap, z = r.z - WALL_T - TUNNEL - D;
   game.next = last ? makeWin(x, z, r.op) : buildRoom(r.index + 1, x, z, r.op);
   warm(game.next);
@@ -5878,7 +5888,7 @@ async function choose(i) {
   r.doors.forEach(x => x.hoverT = 0); document.body.style.cursor = ''; labelButtons();
   if (i !== r.correct) return fail(d);
   game.correct++; d.status = 1; sound.right(); setProgress(game.correct);
-  if (r.index === OTAZKY.length - 1) game.running = false;
+  if (r.index === MISTNOSTI - 1) game.running = false;
   $('otazka').classList.remove('je'); other.power *= .5;
   sound.unlock(); tween(.5, p => d.lock.turn(p));
   [0, 1, 2].forEach(i => tween(.16, p => d.lock.slide(i, p), ease.out, .5 + i * .12).then(() => cam.shake = Math.max(cam.shake, .16)));
@@ -5907,7 +5917,7 @@ async function fail(d) {
 
 async function restart() {                             // zpět do první místnosti, bez nového zadání kódu
   game.next?.dispose(); game.next = null; game.room.dispose();
-  game.correct = 0; game.index = 0; game.time = 0; lastSides = []; game.order = zamichej(OTAZKY); cam.shake = 0;
+  game.correct = 0; game.index = 0; game.time = 0; lastSides = []; game.order = zamichej(OTAZKY).slice(0, MISTNOSTI); cam.shake = 0;
   const r = game.room = buildRoom(0, 0, 0, { w: DOOR_W + .36, h: DOOR_H + .2 }); rigs[rig].level = 0; attachRig(r).level = 1; setMood(r.th, r.th, 0); sound.mood(0);
   const q = restPose(r), z0 = r.D + 2; applyPose(q); cam.p.z = z0; setProgress(0); renderHud(); showQuestion(); $('hud').classList.add('je');
   tween(.6, p => lens.uniforms.uFade.value = p, ease.out);
@@ -5937,7 +5947,7 @@ const best = {
 
 /* ---------- HUD ---------- */
 const tally = { right: 0 };                            // všechny správné odpovědi napříč pokusy (pro úspěšnost)
-$('dilky').innerHTML = OTAZKY.map(() => '<i></i>').join('');
+$('dilky').innerHTML = '<i></i>'.repeat(MISTNOSTI);
 const clock = (s, tenths) => `${String(s / 60 | 0).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}` + (tenths ? ',' + Math.floor(s * 10 % 10) : '');
 function setProgress(n) { if (n) tally.right++; [...$('dilky').children].forEach((el, i) => el.className = i < n ? 'hotovo' : i === n ? 'ted' : ''); $('dilky').setAttribute('aria-valuenow', n); }
 function renderHud() { $('postup').textContent = `${game.index + 1}/11`; $('chyby').textContent = game.errors; $('pokus').textContent = game.attempt; $('cas').textContent = clock(game.time); }
@@ -6024,7 +6034,7 @@ function loop(now) { requestAnimationFrame(loop); const raw = Math.max(0, (now -
 (async function boot() {
   const sample = 'KROMDVEŘE ěščřžýáíéůúťďň 0123456789';
   await Promise.all(['800 40px Tektur', '900 40px Tektur', '500 16px Saira'].map(f => document.fonts.load(f, sample))).catch(() => {});
-  game.order = zamichej(OTAZKY); if (best.get()) $('kod-stav').textContent = 'Nejlepší čas: ' + clock(best.get(), true);
+  game.order = zamichej(OTAZKY).slice(0, MISTNOSTI); if (best.get()) $('kod-stav').textContent = 'Nejlepší čas: ' + clock(best.get(), true);
   resizeRenderer(); const r = game.room = makeIntro(); setMood(r.th, r.th, 0); attachRig(r).level = 1; setProgress(0);
   const q = restPose(r); applyPose(q); lens.uniforms.uFade.value = 0;
   // předehřátí shaderů, aby první průjezd dveřmi neškubal
