@@ -4984,6 +4984,13 @@ function makeMats(th, warm) {
 
 /* ---------- Kit: skládá stovky dílů a slučuje je podle materiálu ---------- */
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
+const roundCache = new Map();
+function roundBox(w, h, d, r) {
+  const key = [w, h, d, r].map(v => v.toFixed(4)).join(); let g = roundCache.get(key);
+  if (!g) { const b = new RoundedBoxGeometry(w, h, d, 2, r); roundCache.set(key, g = new THREE.BufferGeometry().copy(b)); }
+  return g.clone();
+}
+const drain = steps => { let r; do r = steps.next(); while (!r.done); return r.value; };   // dokončí rozdělenou stavbu naráz
 class Kit {
   constructor() { this.parts = new Map(); }
   add(mat, geo, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) {
@@ -4995,7 +5002,7 @@ class Kit {
     return this;
   }
   box(mat, w, h, d, x, y, z, rz = 0, ry = 0) { return this.add(mat, new THREE.BoxGeometry(w, h, d), x, y, z, 0, ry, rz); }
-  round(mat, w, h, d, r, x, y, z, rz = 0) { return this.add(mat, new RoundedBoxGeometry(w, h, d, 3, r), x, y, z, 0, 0, rz); }
+  round(mat, w, h, d, r, x, y, z, rz = 0) { return this.add(mat, roundBox(w, h, d, r), x, y, z, 0, 0, rz); }
   cyl(mat, r, h, x, y, z, rx = 0, rz = 0, seg = 24, r2 = r) { return this.add(mat, new THREE.CylinderGeometry(r2, r, h, seg), x, y, z, rx, 0, rz); }
   glow(mat, w, h, x, y, z, rx = 0, ry = 0) { return this.add(mat, new THREE.PlaneGeometry(w, h), x, y, z, rx, ry); }
   build(parent, { cast = true, layer = 0 } = {}) {
@@ -5192,7 +5199,7 @@ function underLight(w, len, color) {
 }
 
 /* ---------- kompletní dveře: zárubeň + křídlo + světla ---------- */
-function makeDoor({ m, side, color, style, answer }) {
+function* doorSteps({ m, side, color, style, answer }) {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const base = hdr(color, 1);
   const neon = new THREE.MeshBasicMaterial({ color: base.clone() });
@@ -5216,8 +5223,9 @@ function makeDoor({ m, side, color, style, answer }) {
   const hk = new Kit();
   hk.glow(halo, 4.9, 6.4, 0, H / 2 + .1, -.02);
   hk.build(body, { layer: 1 });
-
+  yield;
   const L = makeLeaf({ m, neon, W, H: H - .06, side, style, answer, color });
+  yield;
   L.pivot.position.y = .07; body.add(L.pivot);
 
   const flood = new THREE.Mesh(new THREE.PlaneGeometry(W + .25, H + .15), new THREE.MeshBasicMaterial({ transparent: true, opacity: 1, depthWrite: false }));
@@ -5388,12 +5396,16 @@ function disposeGroup(group) {
 /* ---------- hrací místnost se dvěma dveřmi ---------- */
 const ROOM = { W: 12.6, H: 7.4, D: 15 };
 const doorGap = () => { const a = innerWidth / innerHeight; return a < .85 ? 1.56 : a < 1.3 ? 1.9 : 2.35; };
-function makeRoom(index, answers, x, z, entry) {
+const makeRoom = (...a) => drain(roomSteps(...a));
+function* roomSteps(index, answers, x, z, entry) {
   const th = THEMES[index], m = makeMats(th, th.gold), { W, H, D } = ROOM, gap = doorGap();
   const group = new THREE.Group(); group.position.set(x, 0, z);
   const k = new Kit(), gk = new Kit(), op = { w: DOOR_W + .36, h: DOOR_H + .2 };
+  yield;
   shell(k, m, { W, H, D, entry, holes: [{ x: -gap, ...op }, { x: gap, ...op }] });
+  yield;
   decorate(k, gk, m, th.motif, W, H, D);
+  yield;
   if (gap > 2.1) {                                     // střední pilíř mezi dveřmi
     k.round(m.dark, .82, H - 1.9, .24, .06, 0, (H - 1.9) / 2, .08);
     k.box(m.chrome, .03, H - 2.3, .05, -.33, (H - 1.9) / 2, .2); k.box(m.chrome, .03, H - 2.3, .05, .33, (H - 1.9) / 2, .2);
@@ -5401,7 +5413,7 @@ function makeRoom(index, answers, x, z, entry) {
     k.box(m.n1, .03, 1.7, .03, 0, 1.75, .21); k.box(m.n2, .03, .5, .03, 0, 4.1, .21);
     gk.glow(m.g1, 1.5, 3, 0, 2.4, .24);
   }
-  k.build(group); gk.build(group, { layer: 1 });
+  k.build(group); yield; gk.build(group, { layer: 1 });
   contactShadow(group, W, D);
 
   // číslo místnosti namalované světlem na podlaze
@@ -5411,13 +5423,14 @@ function makeRoom(index, answers, x, z, entry) {
   num.rotation.x = -Math.PI / 2; num.position.set(0, .025, 4.5); num.layers.set(1); num.renderOrder = 2; group.add(num);
 
   const flip = Math.random() < .5;                     // barvy dveří se střídají náhodně, nenapovídají
-  const cones = [], doors = [-1, 1].map((s, i) => {
+  const cones = [], doors = [];
+  for (const [i, s] of [-1, 1].entries()) {
+    yield;
     const color = (i === 0) !== flip ? th.c1 : th.c2;
-    const d = makeDoor({ m, side: -s, color, style: th.door, answer: answers[i] });
+    const d = yield* doorSteps({ m, side: -s, color, style: th.door, answer: answers[i] });
     d.group.position.x = s * gap; group.add(d.group);
-    const cone = lightCone(color, H - .5, 1.7); cone.position.set(s * gap, (H - .5) / 2, 1.5); group.add(cone); cones.push(cone);
-    return d;
-  });
+    const cone = lightCone(color, H - .5, 1.7); cone.position.set(s * gap, (H - .5) / 2, 1.5); group.add(cone); cones.push(cone); doors.push(d);
+  }
   scene.add(group);
   return { kind: 'room', index, th, group, x, z, D, gap, doors, op, mats: m,
     alarm: 0,
@@ -5531,20 +5544,24 @@ function makeTrophy(env) {
   for (const s of [1, -1]) k.add(gold2, extrude(poly(star), .05, .03, 3), 0, 2.12, s * .74, s > 0 ? -.2 : .2, s > 0 ? 0 : Math.PI, 0);
   k.build(g); return g;
 }
-function makeWin(x, z, entry) {
+const makeWin = (...a) => drain(winSteps(...a));
+function* winSteps(x, z, entry) {
   const th = WIN_THEME, m = makeMats(th, true), W = 17, H = 9.5, D = 15, group = new THREE.Group(); group.position.set(x, 0, z);
   const k = new Kit(), gk = new Kit();
+  yield;
   shell(k, m, { W, H, D, entry, holes: [] });
   decorate(k, gk, m, 'columns', W, H, D);
+  yield;
   for (let i = 0; i < 4; i++) { const r = 2.6 - i * .45; k.cyl(i & 1 ? m.satin : m.dark, r, .2, 0, .1 + i * .2, 3.6, 0, 0, 64); k.add(i & 1 ? m.n2 : m.n1, new THREE.TorusGeometry(r, .022, 8, 80), 0, .2 + i * .2, 3.6, Math.PI / 2); }
   for (let i = 0; i < 3; i++) k.add(i === 1 ? m.n2 : m.chrome, new THREE.TorusGeometry(3.1 + i * .3, i === 1 ? .03 : .07, 10, 90), 0, 3.4, .7);
-  k.build(group, { cast: false }); gk.build(group, { layer: 1 });
+  k.build(group, { cast: false }); yield; gk.build(group, { layer: 1 });
   const rays = new THREE.Mesh(new THREE.PlaneGeometry(15, 15), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 } },
     vertexShader: 'varying vec2 vU; void main(){ vU=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: 'varying vec2 vU; uniform float uT; void main(){ float r=length(vU),a=atan(vU.y,vU.x); float s=.5+.5*sin(a*14.+uT*.4); s*=.6+.4*sin(a*9.-uT*.3); float f=(pow(s,2.)*.42+.16)*pow(max(0.,1.-r),1.7); gl_FragColor=vec4(vec3(1.,.55,.14)*f*.6,1.); }' }));
   rays.position.set(0, 3.4, 1.2); rays.layers.set(1); group.add(rays);
   const trophy = makeTrophy(m.chrome.envMap); trophy.position.set(0, -3, 3.6); group.add(trophy);
+  yield;
   const waves = [0, 1, 2].map(() => { const w = new THREE.Mesh(new THREE.RingGeometry(.93, 1, 96), new THREE.MeshBasicMaterial({ color: hdr(th.c1, 1.2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); w.position.set(0, .95, 3.6); w.rotation.x = -Math.PI / 2; w.visible = false; w.layers.set(1); group.add(w); return w; });
   const beam = lightCone(th.c1, H, 1.5); beam.position.set(0, H / 2, 3.6); beam.scale.setScalar(.001); group.add(beam);
   const SN = MOBILE ? 140 : 300, sp = new Float32Array(SN * 3), sv = Array.from({ length: SN }, () => ({ v: new THREE.Vector3(), life: 0, wait: rand(.9, 2.2) }));
@@ -5604,7 +5621,7 @@ function makeRig() {
     },
     update() {
       const r = this.room, l = this.level; if (!r) { spot.intensity = a.intensity = b.intensity = 0; return; }
-      spot.shadow.autoUpdate = l > .01; if (l > .01) spot.target.updateMatrixWorld();
+      spot.shadow.autoUpdate = l > .01 && renderer.info.render.frame % LEVELS[quality.level].shadow === 0; if (l > .01) spot.target.updateMatrixWorld();
       spot.intensity = this.k * l * (r.alarm ? .5 + .5 * r.alarm : 1);
       if (r.alarm) spot.color.set(BAD_COLOR);
       if (r.doors) { a.color.copy(r.doors[0].color); b.color.copy(r.doors[1].color); a.intensity = 8 * r.doors[0].power * l; b.intensity = 8 * r.doors[1].power * l; }
@@ -5681,24 +5698,48 @@ const lens = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uT: { value
 composer.addPass(lens);
 
 /* ---------- velikost a automatické snižování kvality ---------- */
-const quality = { level: 0, scale: 1, acc: 0, frames: 0 };
+const LEVELS = [                                       // ostrost, zrcadlení, vyhlazování, stíny jednou za n snímků
+  { scale: 1, mirror: .6, msaa: 4, shadow: 1, size: 2048 },
+  { scale: .85, mirror: .45, msaa: 2, shadow: 2, size: 1024 },
+  { scale: .72, mirror: .35, msaa: 0, shadow: 3, size: 1024 },
+  { scale: .62, mirror: 0, msaa: 0, shadow: 4, size: 512 },
+  { scale: .5, mirror: 0, msaa: 0, shadow: 8, size: 512 },
+];
+const quality = { level: 0, acc: 0, frames: 0, before: 0, locked: false };
+function setQuality(n) {
+  const L = LEVELS[quality.level = Math.max(0, Math.min(LEVELS.length - 1, n))];
+  mirror.visible = L.mirror > 0; mist.forEach((m, i) => m.visible = i < (n > 2 ? 1 : n > 1 ? 2 : 4));
+  for (const t of [composer.renderTarget1, composer.renderTarget2]) { t.samples = Math.min(L.msaa, MOBILE ? 2 : 4); t.dispose(); }
+  rigs.forEach(({ spot: { shadow: h } }) => { if (h.mapSize.x !== L.size) { h.mapSize.set(L.size, L.size); h.map?.dispose(); h.map = null; h.needsUpdate = true; } });
+  resizeRenderer();
+}
+function firstQuality() {                               // odhad podle grafiky a podle minulé návštěvy
+  let n = 0;
+  try { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'), name = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER));
+    if (/swiftshader|llvmpipe|basic render/i.test(name)) n = 3; else if (/intel(?!.*arc)|radeon\(tm\) (graphics|vega)|vega \d+ graphics|mali|adreno|powervr/i.test(name)) n = 1; } catch {}
+  try { n = Math.max(n, (parseInt(localStorage.getItem('kromdvere-kvalita')) || 0) - 1); } catch {}
+  return n;
+}
 function resizeRenderer() {
-  const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio || 1, MOBILE ? 1.6 : 1.75) * quality.scale;
+  const w = innerWidth, h = innerHeight, L = LEVELS[quality.level], pr = Math.min(devicePixelRatio || 1, 1.5) * L.scale;
   renderer.setPixelRatio(pr); renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h);
-  const rs = MOBILE ? .45 : .7; mirror.getRenderTarget().setSize(Math.max(2, w * pr * rs | 0), Math.max(2, h * pr * rs | 0));
+  const rs = MOBILE ? Math.min(.45, L.mirror) : L.mirror; mirror.getRenderTarget().setSize(Math.max(2, w * pr * rs | 0), Math.max(2, h * pr * rs | 0));
   dust.material.uniforms.uPx.value = h * pr * .055;
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
-function watchQuality(raw) {                          // pomalé zařízení => méně pixelů, pak bez zrcadlení
-  if (raw > .25 || document.hidden) return;
+function watchQuality(raw) {                          // trhá se to => během vteřiny ubere grafiku
+  if (raw > 1 || document.hidden) { quality.acc = quality.frames = 0; return; }
+  const single = raw > .1 && !(quality.last > .1); quality.last = raw; if (single) return;   // ojedinělé zaškobrtnutí nevadí
   quality.acc += raw; quality.frames++;
-  if (quality.acc < 2) return;
+  if (quality.locked || quality.acc < 1.2 || quality.frames < 6) return;
   const avg = quality.acc / quality.frames; quality.acc = quality.frames = 0;
-  if (avg > .026 && quality.level < 4) {
-    quality.level++;
-    if (quality.level === 3) mirror.visible = false; else quality.scale *= .8;
-    if (quality.level === 4) mist.slice(1).forEach(m => m.visible = false);
-    resizeRenderer();
+  if (quality.before && avg > .031 && avg < .036 && avg > quality.before * .93) {   // telefon v úsporném režimu má strop 30 snímků, ubírat nepomáhá
+    quality.locked = true; setQuality(quality.level - 1); return;
+  }
+  quality.before = 0;
+  if (avg > .022 && quality.level < LEVELS.length - 1) {
+    quality.before = avg; setQuality(quality.level + (avg > .045 ? 2 : 1));
+    try { localStorage.setItem('kromdvere-kvalita', quality.level); } catch {}
   }
 }
 
@@ -5872,15 +5913,20 @@ let lastSides = [];
 function drawSide(i) {                                 // náhodná strana, nejvýš dvakrát po sobě stejná
   let s = Math.random() < .5 ? 0 : 1; if (i > 1 && lastSides[i - 1] === s && lastSides[i - 2] === s) s = 1 - s; return lastSides[i] = s;
 }
-function buildRoom(i, x, z, entry, side = drawSide(i)) {
-  const [, good, bad] = game.order[i], r = makeRoom(i, side ? [bad, good] : [good, bad], x, z, entry);
+const buildRoom = (...a) => drain(roomPlan(...a));
+function* roomPlan(i, x, z, entry, side = drawSide(i)) {
+  const [, good, bad] = game.order[i], r = yield* roomSteps(i, side ? [bad, good] : [good, bad], x, z, entry);
   r.correct = side; r.entry = entry; return r;
 }
-function prepareNext() {                               // další místnost se staví dopředu a zůstává skrytá
+function prepareNext() { if (!game.next && !game.build) game.build = nextSteps(); }
+function stepBuild() { if (game.build?.next().done) game.build = null; }       // jeden krok stavby za snímek
+function finishNext() { prepareNext(); while (game.build) stepBuild(); }
+function dropNext() { while (game.build) stepBuild(); game.next?.dispose(); game.next = null; }
+function* nextSteps() {                                // další místnost se staví dopředu po kouskách a zůstává skrytá
   const r = game.room, last = r.index === MISTNOSTI - 1, D = last ? 15 : ROOM.D;
   const x = r.x + (r.correct ? 1 : -1) * r.gap, z = r.z - WALL_T - TUNNEL - D;
-  game.next = last ? makeWin(x, z, r.op) : buildRoom(r.index + 1, x, z, r.op);
-  warm(game.next);
+  const n = yield* last ? winSteps(x, z, r.op) : roomPlan(r.index + 1, x, z, r.op);
+  n.group.visible = false; yield; warm(n); game.next = n;
 }
 function warm(r) {
   const seen = new Set(); r.group.traverse(o => { const t = o.material?.map; if (t && !seen.has(t)) { seen.add(t); renderer.initTexture(t); } });
@@ -5937,7 +5983,7 @@ async function enterGame() {                           // otevření vstupní br
 
 async function choose(i) {
   if (game.state !== 'play') return;
-  if (!game.next) prepareNext();
+  if (i === game.room.correct) finishNext();
   game.state = 'busy'; const r = game.room, d = r.doors[i], other = r.doors[1 - i];
   r.doors.forEach(x => x.hoverT = 0); document.body.style.cursor = ''; labelButtons();
   if (i !== r.correct) return fail(d);
@@ -5970,7 +6016,7 @@ async function fail(d) {
 }
 
 async function restart() {                             // zpět do první místnosti, bez nového zadání kódu
-  game.next?.dispose(); game.next = null; game.room.dispose();
+  dropNext(); game.room.dispose();
   game.correct = 0; game.index = 0; game.time = 0; lastSides = []; game.order = vylosuj(game.order); cam.shake = 0;
   const r = game.room = buildRoom(0, 0, 0, { w: DOOR_W + .36, h: DOOR_H + .2 }); rigs[rig].level = 0; attachRig(r).level = 1; setMood(r.th, r.th, 0); sound.mood(0);
   const q = restPose(r), z0 = r.D + 2; applyPose(q); cam.p.z = z0; setProgress(0); renderHud(); showQuestion(); $('hud').classList.add('je');
@@ -6062,7 +6108,7 @@ for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEven
 /* ---------- změna velikosti / otočení telefonu ---------- */
 function layoutCheck() {
   const r = game.room; if (r?.kind !== 'room' || Math.abs(r.gap - doorGap()) < .01) return;
-  game.next?.dispose(); game.next = null; r.dispose(); game.room = buildRoom(r.index, r.x, r.z, r.entry, r.correct); rigs[rig].attach(game.room); applyPose(restPose(game.room));
+  dropNext(); r.dispose(); game.room = buildRoom(r.index, r.x, r.z, r.entry, r.correct); rigs[rig].attach(game.room); applyPose(restPose(game.room));
 }
 addEventListener('resize', () => {
   resizeRenderer(); const r = game.room; if (!r) return;
@@ -6074,7 +6120,7 @@ addEventListener('resize', () => {
 /* ---------- hlavní smyčka ---------- */
 let clockT = 0, last = 0;
 function frame(raw) {
-  const dt = Math.min(raw, .05); clockT += dt; stepTweens(Math.min(raw, .1));
+  const dt = Math.min(raw, .05); clockT += dt; stepBuild(); stepTweens(Math.min(raw, .1));
   if (game.running && raw < 2) { game.time += raw; $('cas').textContent = clock(game.time); }
   game.room?.update(clockT, dt); if (game.next?.group.visible) game.next.update(clockT, dt);
   updateCamera(clockT, dt); rigs.forEach(r => r.update());
@@ -6089,7 +6135,7 @@ function loop(now) { requestAnimationFrame(loop); const raw = Math.max(0, (now -
   const sample = 'KROMDVEŘE ěščřžýáíéůúťďň 0123456789';
   await Promise.all(['800 40px Tektur', '900 40px Tektur', '500 16px Saira'].map(f => document.fonts.load(f, sample))).catch(() => {});
   game.order = vylosuj(); if (best.get()) $('kod-stav').textContent = 'Nejlepší čas: ' + clock(best.get(), true);
-  resizeRenderer(); const r = game.room = makeIntro(); setMood(r.th, r.th, 0); attachRig(r).level = 1; setProgress(0);
+  setQuality(firstQuality()); const r = game.room = makeIntro(); setMood(r.th, r.th, 0); attachRig(r).level = 1; setProgress(0);
   const q = restPose(r); applyPose(q); lens.uniforms.uFade.value = 0;
   // předehřátí shaderů, aby první průjezd dveřmi neškubal
   const pre = buildRoom(0, 0, -30, r.op); renderer.compile(scene, camera); pre.group.visible = false; setTimeout(() => pre.dispose(), 4000); lastSides = [];
