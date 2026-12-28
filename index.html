@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <title>KROMDVEŘE</title>
 <meta name="claude:search" content="KROMDVEŘE je česká 3D prohlížečová hra. Hráč zadá přístupový kód, projde chromovou bránou a v 11 neonových místnostech vybírá ze dvou dveří ty správné. Jedna chyba ho vrátí na začátek. Tmavý fialovo-modrý sci-fi kvíz, únikovka, dveřní hra s trofejí a konfetami.">
+<meta name="description" content="Projdeš všech 11 dveří bez jediné chyby? 3D kvíz, kde tě špatné dveře vrátí na začátek.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:title" content="KROMDVEŘE">
+<meta property="og:description" content="Projdeš všech 11 dveří bez jediné chyby? Špatné dveře tě vrátí na začátek.">
+<meta property="og:url" content="https://dominikbrozman.cz/kromdvere/">
+<meta property="og:image" content="https://dominikbrozman.cz/kromdvere/nahled.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Neonová brána s nápisem KROMDVEŘE a tančící kostičková postavička">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAB0UlEQVR4AeyZv0vDUBSFTwOl4iAIosVF/FMEBwVXVwcVpIM4FNx0chGl+AMLgiAIDk4ORdRFuzi4FKdKHaxgsbVQFC2IBquZAz2PhxTifbfwDeG9pLnnfjcZ4h1i/cdlPDj+0wAcFwBqgBrgeAI6Ao4LoA9BHQEdAccT0BFwXAD33gLhhhtHoHf1AYxk5gmM4WwTjORacD4jUwuu357EYgGMcMHhY2MA4ROkHWsA0jpqW48aYJuYtP1qgLSO2tbjxZfuwGj5MTAaL00wqvUGGOVqHYyW3wr+vz2v729gfKTyYOgI2Cojbb8aIK2jtvWoAbaJSdsv3gBTw7zuRAKMiZUtMCb30mB0+V9gDA30gzG6MQfG7H4OjJ6+QTA8U0LS1zUA6R021acGmBKSvq4GSO+wqT6vVi6BkUvPgHGW2gXj5OoajOPTCzAuF7bBOJgeA6NYLIChI2BSRPq6GiC9w6b61ABTQtLXxRlg2zCv6X+D8Vi5B2N8OQPGTukIjGz+BoyRzXkwprLnYMQQB0MNsFVG2n41QFpHbetRA2wTk7ZfDShXn4Pv8+25rdTBiLoRn8F3CYYaEPUOdvr+1IBOJxz166sBUe9Qp+/v3xvw14B+AQAA//+W9AqcAAAABklEQVQDAPAo5RemgOj/AAAAAElFTkSuQmCC">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05030c">
 <style>
@@ -59,21 +71,29 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #kod-panel .hrac label{margin:0;font-size:15px;color:var(--dim)}
 #jmeno{width:100%;min-width:0;height:44px;padding:0 10px;border:1.5px solid #5a4b95;border-radius:0;background:#0d0820;color:#fff;font:700 18px Tektur,sans-serif;text-align:center;outline:0;-webkit-user-select:text;user-select:text}
 #jmeno:focus{border-color:var(--modra);box-shadow:0 0 0 3px rgba(53,184,255,.28)}
-#i-zebricek{position:fixed;top:calc(16px + var(--t));left:calc(18px + var(--l));height:44px;padding:0 18px;background:rgba(18,11,42,.85);color:var(--zlata);font:800 16px Tektur,sans-serif;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
-#i-zebricek:hover{background:var(--fial);color:#fff}
-#zebricek{margin:auto;padding:2px;border:0;width:min(560px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 28px);background:var(--zlata);color:var(--ink);clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);overflow:hidden}
-#zebricek::backdrop{background:rgba(5,3,12,.78)}
+.i-lista,#v-satna{position:fixed;top:calc(16px + var(--t));left:calc(18px + var(--l))}
+.i-lista{display:flex;gap:10px}
+@media(max-width:1200px) and (min-aspect-ratio:1/1){.i-lista{flex-direction:column;align-items:start}}
+#i-zebricek,#i-satna,#v-satna{height:44px;padding:0 18px;background:rgba(18,11,42,.85);color:var(--zlata);font:800 16px Tektur,sans-serif;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+#i-zebricek:hover,#i-satna:hover,#v-satna:hover{background:var(--fial);color:#fff}
+#zebricek,#satna{margin:auto;padding:2px;border:0;width:min(560px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 28px);background:var(--zlata);color:var(--ink);clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);overflow:hidden}
+#zebricek::backdrop,#satna::backdrop{background:rgba(5,3,12,.78)}
 .z-okno{display:flex;flex-direction:column;max-height:calc(100dvh - 32px);padding:22px 24px 20px;overflow:auto;background:#0c0719;clip-path:polygon(19px 0,100% 0,100% calc(100% - 19px),calc(100% - 19px) 100%,0 100%,0 19px)}
-#zebricek h2{text-align:center;font:900 30px/1.1 Tektur,sans-serif;color:var(--zlata)}
-#z-stav{margin:6px 0 12px;text-align:center;font-size:15px;color:var(--dim)}
+#zebricek h2,#satna h2{text-align:center;font:900 30px/1.1 Tektur,sans-serif;color:var(--zlata)}
+#z-stav,#s-stav{margin:6px 0 12px;text-align:center;font-size:15px;color:var(--dim)}
 #zebricek table{width:100%;border-collapse:collapse;font-size:17px}
 #zebricek th{padding:0 8px 6px;text-align:left;font-size:14px;font-weight:500;color:var(--dim)}
 #zebricek td{padding:7px 8px;border-top:1px solid #2a2148}
 #zebricek td:nth-child(2){font-weight:700;font-family:Tektur,sans-serif;overflow-wrap:anywhere;width:55%}
 #zebricek td:nth-child(n+3),#zebricek th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #zebricek .prvni td{color:var(--zlata)}#zebricek .ja td{background:rgba(122,60,255,.32)}
-#z-zavrit{position:sticky;bottom:0;align-self:center;margin-top:16px;height:50px;flex:none;padding:0 34px;background:var(--fial);color:#fff;font:800 18px Tektur,sans-serif;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
-#z-zavrit:hover{background:#9560ff}
+#z-zavrit,#s-zavrit{position:sticky;bottom:0;align-self:center;margin-top:16px;height:50px;flex:none;padding:0 34px;background:var(--fial);color:#fff;font:800 18px Tektur,sans-serif;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+#z-zavrit:hover,#s-zavrit:hover{background:#9560ff}
+.s-obsah{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;align-items:center}
+.s-obraz{position:relative;padding-top:14px;background:#ffd74d}.s-obraz img{display:block;width:100%;height:auto;image-rendering:pixelated}.s-obraz svg{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:1;overflow:visible}
+#s-seznam{display:grid;gap:8px}#s-seznam label{display:flex;align-items:center;gap:12px;min-height:46px;padding:6px 14px;background:#1a1234;font-size:17px;line-height:1.25;cursor:pointer}
+#s-seznam label:has(:checked){background:#3a2388}#s-seznam input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--zlata)}#s-seznam .zamceno{color:var(--dim);cursor:default}
+#odmena{position:fixed;z-index:6;top:calc(16px + var(--t));left:50%;transform:translateX(-50%);padding:10px 22px;background:var(--zlata);color:#241300;font:800 18px/1.2 Tektur,sans-serif;text-align:center;white-space:nowrap;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);animation:vjezd .6s .8s both}
 .tlacitka{display:flex;flex-wrap:wrap;gap:12px}
 #v-zebricek{height:clamp(46px,9vh,62px);padding:0 24px;background:var(--fial);color:#fff;font:800 clamp(16px,2.7vh,21px) Tektur,sans-serif;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
 #v-zebricek:hover{background:#9560ff}
@@ -161,14 +181,17 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   .lista{grid-template-columns:auto auto 1fr;gap:9px 20px;padding-right:0}
   #postup{font-size:27px;grid-column:1/-1;height:44px;line-height:44px}#dilky{grid-column:1/-1;grid-row:2;height:9px;gap:4px}
   .udaj{font-size:14px;gap:6px}.udaj b{font-size:19px}
+  #odmena{top:31vh;left:0;right:0;margin:auto;width:max-content;max-width:calc(100vw - 28px);transform:none;font-size:16px}.s-obsah{grid-template-columns:1fr}.s-obraz{width:170px;margin:auto}
   .f-okno{grid-template-columns:1fr;width:min(400px,100%)}#foto img{width:100%;max-width:max(180px,calc(100dvh - 430px));margin:auto}.f-okno{background:#0c0719}
   #otazka{margin-top:16px;font-size:clamp(28px,8.6vw,44px)}#otazka.dlouha{font-size:clamp(20px,6.3vw,34px)}#otazka.nejdelsi{font-size:clamp(17px,5.2vw,28px)}
 }
 @media(max-height:480px) and (orientation:landscape){
+  #odmena{top:auto;bottom:10px;left:calc(18px + var(--l));right:auto;margin:0;transform:none;font-size:15px}
+  .s-obsah{grid-template-columns:150px minmax(0,1fr)}#s-seznam{gap:4px}#s-seznam label{min-height:40px}#s-zavrit{height:44px;margin-top:10px}#v-satna{top:calc(6px + var(--t))}.i-lista{top:calc(6px + var(--t))}
   #intro{padding-bottom:calc(8px + var(--b))}#kod-panel{width:min(560px,100%);padding:10px 20px 4px;display:grid;grid-template-columns:1fr 170px;gap:0 12px}
   #kod-panel .hrac{grid-column:1/-1;margin:0 0 6px;padding:0 0 6px}#jmeno{height:36px}#kod-panel label,#kod-stav{grid-column:1/-1;margin:0 0 5px}#kod-panel .hrac label{grid-column:auto;margin:0}
   .f-krok{gap:8px;padding:10px 20px}.f-krok h2{font-size:24px}.f-krok button{height:44px}.f-krok p{font-size:16px}.f-krok fieldset{gap:4px}.f-krok legend{margin-bottom:4px}.f-krok label{min-height:38px}#foto img{width:min(300px,calc(100dvh - 28px))}
-  .z-okno{padding:12px 20px}#zebricek td{padding:4px 8px}#z-zavrit{height:44px;margin-top:10px}#i-zebricek{top:calc(6px + var(--t))}#kod{height:46px}#kod-panel button{height:46px;margin:0}#kod-stav{margin:4px 0 0;min-height:22px}
+  .z-okno{padding:12px 20px}#zebricek td{padding:4px 8px}#z-zavrit{height:44px;margin-top:10px}#kod{height:46px}#kod-panel button{height:46px;margin:0}#kod-stav{margin:4px 0 0;min-height:22px}
   #hud{padding-top:calc(6px + var(--t));padding-bottom:26px}.lista{gap:16px}#zvuk,#cela{top:calc(6px + var(--t))}#postup{font-size:24px}#otazka{margin-top:-4px}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
@@ -187,7 +210,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     <button type="submit">VSTOUPIT</button>
     <p id="kod-stav" role="status"></p>
   </form>
-  <button id="i-zebricek" type="button">ŽEBŘÍČEK</button>
+  <div class="i-lista"><button id="i-zebricek" type="button">ŽEBŘÍČEK</button><button id="i-satna" type="button">ŠATNA</button></div>
 </div>
 
 <dialog id="zebricek" aria-labelledby="z-nadpis">
@@ -245,7 +268,26 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
 <div id="prohra"><p>ŠPATNÉ DVEŘE!</p><p>Vracíš se na začátek…</p></div>
 
+<div id="odmena" role="status" hidden></div>
+<dialog id="satna" aria-labelledby="s-nadpis">
+  <div class="z-okno">
+    <h2 id="s-nadpis">ŠATNA</h2>
+    <p id="s-stav"></p>
+    <div class="s-obsah">
+      <div class="s-obraz"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACIAAAAiCAYAAAA6RwvCAAAC70lEQVR4AcyTUUiTURTH/wpjbUQyiJIoqocgopdeghYRRUhRA6VGwSCiTBFZPRi9ZSQRiSCpNSjEqDAygwUjrJf0paIepIeY6UOzHE4HUthorKH2ncuunq19++53EVH833PuOeee89v9vq984atvYTWoHBp/T3ceRClptIQWiM4gqzPaIJ7WcVS2T2J7KIXKtknDn4Lz6rDVPNO8Fojj2hjms2WY+ZlCIjmDWCJp7Ofx6/cs0g1DpsNKJbRA3E4nTtzshL+7CWuyf7F14wYcuVOP2ocRrFu/qdQ805wWyFRsFJGmC3jdcB+v3n1EeOAtBi934fH5o4hG9R6PFkgqO4eJ+Dcca27HvdE+hIY+41BHEGdDb1AGh+mvLpXQAoklpjESTxbtmzEeVdGERVAJZNfuCLg6TgXRFbiCGyf34UnNJWFbvOeAnh7cqm7Mq6VzFgwirQQy0h/GeBaQFhUVgNuN68cvIjY9KxqRD48HJF5LZ0SBxaIE4qquQfplWLQS1vhqQDJgbr/4ABKBiYKChc4WhIpulUD4ybzGBCOT3M/FBHTOtzJKII+a6/B8eECIfIIhUXM5jPZSVMPrqc5KSiDUxN/9gMz/ymRETAKJTW4xPZPLc6MMIg/J5nKw6/QZpPueibS0skYEFRdlkP7aOsWWS2V2ziiDLLXH4hfEY8Iv8sKKuMJiG4R+pXwpyYrHQQC5d4VmUg1ZO7IFIp/9gf29kKrqnENV2x94W7/nzZW1ecESGyUQ3pT7vO9a12Z4W8ZEiNdwXyRNFiUQDPrgDyRAljTxKQAu2ZtgtjmMnVFPdYtnjJDVvxpIQZcte3shxVMEx/d2fC2QYgMkBAEWy1vFlg2EBulC0NllAZG3QQ11pQ2SSsdB4rdA+xUHoS+ExG+D9isOwgfyW+FxO772o6Eh/DZob0/51dogEoLfhozlj1DbaYHs2PNedD9c3wjySeRTkHyydqUFYneISr0WyN3gD0S/+ECWS8ZUBhfW/AMAAP//benbEgAAAAZJREFUAwDIz4L6y7WdMQAAAABJRU5ErkJggg==" width="34" height="34" alt=""><svg viewBox="0 0 34 34" aria-hidden="true">
+        <g id="s-plast"><path fill="#d3122f" d="M11 21h2v10h-2zM21 21h2v10h-2z"/><path fill="#ffc21a" d="M11 31h2v1h-2zM21 31h2v1h-2z"/></g>
+        <g id="s-bryle" fill="#07070f"><path d="M13 4.6h8v.6h-8zM13.6 4.6h3v2h-3zM17.4 4.6h3v2h-3z"/><path fill="#fff" d="M14 5h.8v.5H14zM17.8 5h.8v.5h-.8z"/></g>
+        <g id="s-koruna"><path fill="#ffc21a" d="M12.6-1.2h1.4V.2h2.3v-1.4h1.4V.2H20v-1.4h1.4v3h-8.8z"/><path fill="#ff1f3d" d="M16.4.5h1.2v.9h-1.2z"/></g>
+        <g id="s-kebab"><path fill="#3fbf3a" d="M21.4 15.6h3.4v1h-3.4z"/><path fill="#e8402a" d="M22.6 15.2h1.2v1h-1.2z"/><path fill="#e3a556" d="M21.2 16.4h3.8v2.6h-3.8z"/><path fill="#e8ebf5" d="M21 19h4.2v3.4H21z"/></g>
+      </svg></div>
+      <div id="s-seznam"></div>
+    </div>
+    <button id="s-zavrit" type="button">ZAVŘÍT</button>
+  </div>
+</dialog>
+
 <div id="vyhra" hidden>
+  <button id="v-satna" type="button">ŠATNA</button>
   <h2><span class="zl">GRATULUJEME!</span> <span>JSI PRAVÝ KROMBINEJ!&nbsp;🏆</span></h2>
   <dl>
     <div><dt>Dokončené místnosti</dt><dd>11/11</dd></div>
@@ -5485,12 +5527,30 @@ const POSES = [
   (f, b) => { const w = sway(b); f.ll.rotation.x = w * .75; f.lr.rotation.x = -w * .75; f.ar.rotation.x = w * 1.3 - .3; f.al.rotation.x = -w * 1.3 - .3; f.root.position.y = hop(b) * 2.5 * PX; f.root.rotation.x = .08; f.head.rotation.x = Math.abs(w) * .15; },   // běh na místě
   (f, b) => { const w = snap(b / 2); f.ar.rotation.x = -1.5 + sway(b) * .3; f.al.rotation.x = -1.5 - sway(b) * .3; f.root.rotation.y = w * .6; f.head.rotation.z = w * .35; f.ll.rotation.x = sway(b) * .3; f.lr.rotation.x = -sway(b) * .3; f.root.position.x = w * 3 * PX; },   // zombie tanec
   (f, b) => { const q = b / 4, i = Math.floor(q); f.root.rotation.y = (i + smooth(.5, 1, q - i)) * TAU; f.ar.rotation.z = PI / 2 + sway(b) * .45; f.al.rotation.z = -PI / 2 + Math.sin(PI * b + 1.2) * .45; f.root.position.y = hop(b) * 2.5 * PX; f.head.rotation.z = sway(b) * .15; },   // vlna rukama a otočka
-  (f, b) => { const w = sway(b); f.root.rotation.z = PI + w * .07; f.root.position.y = (34 + hop(b) * 1.5) * PX; f.ar.rotation.z = PI - .12; f.al.rotation.z = PI + .12; f.ll.rotation.set(w * .5, 0, -.35 - hop(b) * .4); f.lr.rotation.set(-w * .5, 0, .35 + hop(b) * .4); f.head.rotation.x = -.25; },   // tanec ve stojce
+  (f, b) => { const w = sway(b); f.root.rotation.z = PI + w * .07; f.root.position.y = (35 + hop(b) * 1.5) * PX; f.ar.rotation.z = PI - .12; f.al.rotation.z = PI + .12; f.ll.rotation.set(w * .5, 0, -.35 - hop(b) * .4); f.lr.rotation.set(-w * .5, 0, .35 + hop(b) * .4); f.head.rotation.x = -.25; },   // tanec ve stojce
   (f, b) => { const w = sway(b), r = Math.max(0, w), l = Math.max(0, -w); f.lr.rotation.z = .08 + r * 1.15; f.ll.rotation.z = -.08 - l * 1.15; f.root.rotation.z = (r - l) * .2; f.ar.rotation.z = .4 + l * 1.7; f.al.rotation.z = -.4 - r * 1.7; f.root.position.y = Math.abs(w) * 2 * PX; f.head.rotation.z = (l - r) * .15; },   // kopy do stran
   (f, b) => { const g = b * PI / 2; f.root.rotation.set(-PI / 2, 0, g); f.root.position.set(16 * Math.sin(g) * PX, 4.2 * PX, 16 * Math.cos(g) * PX); f.ar.rotation.z = 1.4; f.al.rotation.z = -1.4; f.ll.rotation.set(-.25 - hop(b) * .8, 0, -.45); f.lr.rotation.set(-.25 - hop(b + .5) * .8, 0, .45); },   // breakdance na zádech
   (f, b) => { const u = (snap(b) + 1) / 2, w = snap(b); f.ar.rotation.set(mix(-.5, 0, u), 0, mix(-.7, 2.55, u)); f.al.rotation.z = -.75; f.root.rotation.z = w * .08; f.root.position.x = w * 1.5 * PX; f.lr.rotation.z = .25; f.ll.rotation.z = -.12 - u * .1; f.head.rotation.set(-.1, mix(-.3, .3, u), 0); },   // disko
   (f, b) => { const w = sway(b); f.root.position.y = hop(b) * 3 * PX; f.root.rotation.y = w * .3; f.ar.rotation.z = 1.9 + w * .8; f.al.rotation.z = -1.9 + w * .8; },   // tančí v poháru
 ];
+// reakce na dveře; t = vteřiny od kliknutí
+const REACT = {
+  jo(f, t) { const h = Math.abs(Math.sin(t * 7)); f.root.position.y = h * 8 * PX; f.root.rotation.y = smooth(.1, .9, t) * TAU; f.ar.rotation.z = 2.75 - h * .35; f.al.rotation.z = -2.75 + h * .35; f.ll.rotation.z = -.1 - h * .35; f.lr.rotation.z = .1 + h * .35; f.head.rotation.x = -.15; },   // jásá
+  hlava(f, t) { const w = Math.sin(t * 9); f.ar.rotation.set(-2.55, 0, -.42); f.al.rotation.set(-2.55, 0, .42); f.head.rotation.set(.3, w * .4, 0); f.root.rotation.x = .1; f.lr.rotation.z = .1; f.ll.rotation.z = -.1; },   // chytne se za hlavu
+  smich(f, t) { const w = Math.abs(Math.sin(t * 11)); f.ar.rotation.set(-1.5 + w * .08, 0, 0); f.al.rotation.set(-1, 0, .8); f.root.rotation.x = -.12 - w * .06; f.root.position.y = w * 1.2 * PX; f.head.rotation.set(-.22 + w * .12, 0, Math.sin(t * 5) * .12); f.lr.rotation.z = .12; f.ll.rotation.z = -.12; },   // ukazuje na hráče a směje se
+};
+// oblečky: kvádry [šířka, výška, hloubka, x, y, z, barva] v kostičkách
+const outfit = new Set(), WEAR = {
+  bryle: [[3, 1.9, .5, -2, 3.6, 4.35, '#07070f'], [3, 1.9, .5, 2, 3.6, 4.35, '#07070f'], [1.4, .5, .5, 0, 4.2, 4.35, '#07070f'], [.4, .6, 4.6, -4.25, 4.1, 2, '#07070f'], [.4, .6, 4.6, 4.25, 4.1, 2, '#07070f'], [.8, .45, .1, -2.7, 4.1, 4.64, '#ffffff'], [.8, .45, .1, 1.3, 4.1, 4.64, '#ffffff']],
+  koruna: [[8.8, 1.7, .7, 0, 8.7, 4.1, '#ffc21a'], [8.8, 1.7, .7, 0, 8.7, -4.1, '#ffc21a'], [.7, 1.7, 7.6, 4.1, 8.7, 0, '#ffc21a'], [.7, 1.7, 7.6, -4.1, 8.7, 0, '#ffc21a'],
+    ...[-3.75, 0, 3.75].flatMap(x => [[1.3, 1.5, .7, x, 10.2, 4.1, '#ffd75a'], [1.3, 1.5, .7, x, 10.2, -4.1, '#ffd75a']]), [.7, 1.5, 1.3, 4.1, 10.2, 0, '#ffd75a'], [.7, 1.5, 1.3, -4.1, 10.2, 0, '#ffd75a'], [1.2, 1, .3, 0, 8.7, 4.55, '#ff1f3d'], [.9, .8, .3, -2.6, 8.7, 4.55, '#1fa2ff'], [.9, .8, .3, 2.6, 8.7, 4.55, '#1fa2ff']],
+  kebab: [[3.6, 3.6, 3.2, 0, -9.4, 3.4, '#e8ebf5'], [3.1, 3.1, 3.4, 0, -9.4, 6.2, '#e3a556'], [2.5, .9, 1, 0, -8.6, 8.2, '#3fbf3a'], [1.2, .9, 1.1, -.7, -9.6, 8.2, '#8a4a20'], [1.2, .9, 1.1, .7, -9.6, 8.2, '#e8402a'], [2.4, .8, .9, 0, -10.4, 8.1, '#fff4d8']],
+  plast: [[11, 17, .5, 0, -8.5, 0, '#d3122f'], [11, 1, .7, 0, -16.6, 0, '#ffc21a'], [8.8, 1.2, 1, 0, -.4, .5, '#ffc21a']],
+};
+function wear(list, mat) {
+  const parts = list.map(([w, h, d, x, y, z, col]) => { const g = new THREE.BoxGeometry(w * PX, h * PX, d * PX).translate(x * PX, y * PX, z * PX), c = new THREE.Color(col), a = new Float32Array(72); for (let i = 0; i < 72; i += 3) c.toArray(a, i); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; });
+  const m = new THREE.Mesh(mergeGeometries(parts), mat); parts.forEach(g => g.dispose()); m.castShadow = true; return m;
+}
 function makeFigure(pose, x, z, turn, scale = 1) {
   if (!figTex) return null;
   const mat = new THREE.MeshStandardMaterial({ map: figTex, roughness: .85, metalness: 0, emissive: '#ffffff', emissiveMap: figTex, emissiveIntensity: .3 });
@@ -5501,8 +5561,17 @@ function makeFigure(pose, x, z, turn, scale = 1) {
   const f = { group, root,
     head: joint(0, 24, figPart(mat, 8, 8, 8, [[20, 1, 1, 8], [13, 1, 1, 8], [14, 1, 4, 1], [13, 8, 2, 1], [13, 1, 8, 8], [13, 1, 1, 3]]), 4),
     al: joint(-6, 22, limb(9, 9, 20), -4), ar: joint(6, 22, limb(21, 9, 20), -4), ll: joint(-2, 12, limb(13, 21, 32), -6), lr: joint(2, 12, limb(17, 21, 32), -6),
-    update(t) { POSES[pose](f, CALM ? .5 : beatOf(t)); } };
-  f.update(0); return f;
+    mood: null, t0: null, react(m) { this.mood = m; this.t0 = null; },
+    dress() { for (const k in items) items[k].visible = outfit.has(k); },
+    update(t) {
+      for (const j of [root, f.head, f.al, f.ar, f.ll, f.lr]) j.rotation.set(0, 0, 0); root.position.set(0, 0, 0);
+      if (f.mood) { f.t0 ??= t; REACT[f.mood](f, CALM ? .3 : t - f.t0); } else POSES[pose](f, CALM ? .5 : beatOf(t));
+      cape.rotation.x = pose === 9 && !f.mood ? 0 : pose === 3 && !f.mood ? .8 : .16 + (CALM ? 0 : Math.sin(t * 4) * .06);
+    } };
+  const wm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .05 }), items = {}, cape = new THREE.Group();
+  for (const k in WEAR) items[k] = wear(WEAR[k], wm);
+  f.head.add(items.bryle, items.koruna); f.ar.add(items.kebab); cape.position.set(0, 24 * PX, -2.5 * PX); cape.add(items.plast); root.add(cape);
+  f.dress(); f.update(0); return f;
 }
 
 /* ---------- hrací místnost se dvěma dveřmi ---------- */
@@ -5696,7 +5765,7 @@ function* winSteps(x, z, entry) {
   const fig = makeFigure(11, 0, 0, 0, .5); if (fig) { fig.group.position.y = 2.32; trophy.add(fig.group); }   // tančí v poháru
   scene.add(group);
   let age = 0;
-  return { kind: 'win', th, group, x, z, D, mats: m, conf, party: false,
+  return { kind: 'win', fig, th, group, x, z, D, mats: m, conf, party: false,
     update(t, dt) {
       rays.material.uniforms.uT.value = t; fig?.update(t); if (!this.party) return; conf.visible = true; age += dt;
       const e = CALM ? 1 : 1 - Math.pow(1 - clamp01((age - .15) / 1.7), 4);
@@ -6162,7 +6231,7 @@ async function choose(i) {
   game.state = 'busy'; const r = game.room, d = r.doors[i], other = r.doors[1 - i];
   r.doors.forEach(x => x.hoverT = 0); document.body.style.cursor = ''; labelButtons();
   if (i !== r.correct) return fail(d);
-  game.correct++; d.status = 1; sound.right(); sound.voice('spravne', .15); setProgress(game.correct);
+  game.correct++; r.fig?.react('jo'); d.status = 1; sound.right(); sound.voice('spravne', .15); setProgress(game.correct);
   if (r.index === MISTNOSTI - 1) game.running = false;
   $('otazka').classList.remove('je'); other.power *= .5;
   sound.unlock(); tween(.5, p => d.lock.turn(p));
@@ -6178,7 +6247,7 @@ async function choose(i) {
 }
 
 async function fail(d) {
-  game.running = false; game.errors++; d.status = -1; d.shake = 1; cam.shake = 1; const room = game.room; room.setAlarm(1); sound.lose(); renderHud();
+  game.running = false; game.errors++; d.status = -1; d.shake = 1; cam.shake = 1; const room = game.room; room.setAlarm(1); room.fig?.react(Math.random() < .5 ? 'hlava' : 'smich'); sound.lose(); renderHud();
   $('chyby-box').classList.add('bum'); $('otazka').classList.remove('je'); $('prohra').classList.add('je'); $('hlaseni').textContent = 'Špatné dveře! Vracíš se na začátek…';
   const u = lens.uniforms; u.uCA.value = .012;
   tween(2, (e, raw) => {                               // maják: nejvýš 2 pulzy za sekundu (bezpečné i pro citlivé oči)
@@ -6203,13 +6272,13 @@ function victory(r) {
   game.state = 'win'; r.party = true; sound.win(); sound.voice('vyhra', 2.2); $('hud').classList.remove('je');
   tween(.9, p => { lens.uniforms.uFC.value.set('#ffd27a'); lens.uniforms.uFlash.value = CALM ? 0 : .75 * (1 - p); }, ease.out);
   $('v-chyby').textContent = game.errors; $('v-cas').textContent = clock(game.time, true); $('v-pokusy').textContent = game.attempt;
-  const old = best.get(), rec = !old || game.time < old; if (rec) best.set(game.time);
+  wardrobe.win(); const old = best.get(), rec = !old || game.time < old; if (rec) best.set(game.time);
   $('v-rekord').textContent = clock(rec ? game.time : old, true); $('v-novy').hidden = !rec; board.submit(game.time, game.attempt);
   const total = game.errors + tally.right; $('v-procenta').textContent = (tally.right / total * 100).toLocaleString('cs-CZ', { maximumFractionDigits: 1 }) + ' %';
   $('vyhra').hidden = false; requestAnimationFrame(() => $('vyhra').classList.add('je')); setTimeout(() => $('znovu').focus({ preventScroll: true }), 900);
 }
 async function playAgain() {
-  if (game.state !== 'win') return; game.state = 'busy'; sound.granted(); $('vyhra').classList.remove('je');
+  if (game.state !== 'win') return; game.state = 'busy'; sound.granted(); $('odmena').hidden = true; $('vyhra').classList.remove('je');
   await tween(.5, p => lens.uniforms.uFade.value = 1 - p); $('vyhra').hidden = true; game.errors = 0; game.attempt = 1; tally.right = 0; await restart();
 }
 
@@ -6272,6 +6341,29 @@ const board = {
 };
 $('i-zebricek').addEventListener('click', () => board.show()); $('v-zebricek').addEventListener('click', () => board.show()); $('z-zavrit').addEventListener('click', () => $('zebricek').close());
 $('jmeno').addEventListener('focus', e => e.target.select()); $('jmeno').addEventListener('change', () => player.save()); player.init();
+
+/* ---------- šatna: oblečky za výhry ---------- */
+const wardrobe = {
+  items: [['bryle', 'Sluneční brýle', 1], ['kebab', 'Kebab do ruky', 2], ['koruna', 'Královská koruna', 3], ['plast', 'Hrdinský plášť', 5]],
+  get wins() { const n = parseInt(store.get('vyhry')); return n >= 0 ? n : best.get() ? 1 : 0; },   // kdo vyhrál už dřív, má jednu výhru
+  init() { let on = null; try { on = JSON.parse(store.get('obleceni')); } catch {} const w = this.wins; for (const [k, , n] of this.items) if (w >= n && (Array.isArray(on) ? on.includes(k) : true)) outfit.add(k); },
+  save() { store.set('obleceni', JSON.stringify([...outfit])); game.room?.fig?.dress(); game.next?.fig?.dress(); this.preview(); },
+  preview() { for (const [k] of this.items) $('s-' + k).style.display = outfit.has(k) ? '' : 'none'; },
+  win() {
+    const w = this.wins + 1, item = this.items.find(x => x[2] === w); store.set('vyhry', w); if (!item) return;
+    outfit.add(item[0]); this.save(); const o = $('odmena'); o.textContent = 'Nový obleček: ' + item[1]; o.hidden = false; clearTimeout(this.timer); this.timer = setTimeout(() => o.hidden = true, 7000);
+  },
+  show() {
+    const w = this.wins, box = $('s-seznam'); box.textContent = ''; $('s-stav').textContent = 'Počet výher: ' + w;
+    for (const [k, name, n] of this.items) {
+      const l = document.createElement('label'), i = document.createElement('input'), t = document.createElement('span'), open = w >= n; i.type = 'checkbox'; i.disabled = !open; i.checked = outfit.has(k); i.dataset.k = k;
+      t.textContent = open ? name : `${name} (za ${n} ${n === 1 ? 'výhru' : n < 5 ? 'výhry' : 'výher'})`; l.className = open ? '' : 'zamceno'; l.append(i, t); box.append(l);
+      i.addEventListener('change', () => { i.checked ? outfit.add(k) : outfit.delete(k); sound.key(); this.save(); });
+    }
+    this.preview(); $('satna').showModal();
+  },
+};
+wardrobe.init(); $('i-satna').addEventListener('click', () => wardrobe.show()); $('v-satna').addEventListener('click', () => wardrobe.show()); $('s-zavrit').addEventListener('click', () => $('satna').close());
 
 /* ---------- HUD ---------- */
 const tally = { right: 0 };                            // všechny správné odpovědi napříč pokusy (pro úspěšnost)
