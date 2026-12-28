@@ -5474,20 +5474,22 @@ function figPart(mat, w, h, d, sides) {                // kvádr; výřezy textu
   sides.forEach(([x, y, cw, ch], i) => { for (let j = 0; j < 4; j++) { const a = u.getX(i * 4 + j), b = 1 - u.getY(i * 4 + j); u.setXY(i * 4 + j, (x + .02 + a * (cw - .04)) / 34, 1 - (y + .02 + b * (ch - .04)) / 34); } });
   const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m;
 }
-// pózy: tělo f.*, čas t; úhly v radiánech, výška v kostičkách
-const PI = Math.PI, POSES = [
-  (f, t) => { f.ar.rotation.z = 2.55 + Math.sin(t * 5) * .28; f.al.rotation.z = -.12; f.head.rotation.z = -.1; },                                  // mává
-  (f, t) => { const a = Math.abs(Math.sin(t * 3.4)); f.root.position.y = a * 5 * PX; f.ar.rotation.z = 2.7 - a * .3; f.al.rotation.z = -2.7 + a * .3; f.ll.rotation.z = -.12 - a * .12; f.lr.rotation.z = .12 + a * .12; },   // skáče radostí
-  (f, t) => { const b = Math.sin(t * 2.2) * .05; f.ar.rotation.z = 1.95 + b; f.al.rotation.set(-.55, 0, 2.1 + b); f.head.rotation.set(.35, -.3, .42); f.lr.rotation.z = .22; f.ll.rotation.z = -.12; },   // dab
-  (f, t) => { f.root.position.y = -10 * PX; f.ll.rotation.set(-1.5, 0, -.22); f.lr.rotation.set(-1.5, 0, .22); f.al.rotation.set(.45, 0, -.25); f.ar.rotation.set(.45, 0, .25); f.head.rotation.set(-.08, Math.sin(t * .8) * .5, 0); },   // sedí a rozhlíží se
-  (f, t) => { f.ar.rotation.set(-2.2, 0, -.5); f.al.rotation.set(-1.05, 0, .75); f.head.rotation.set(.12, .2, -.16 + Math.sin(t * 1.2) * .06); f.lr.rotation.z = .1; },                           // přemýšlí
-  (f, t) => { const w = Math.sin(t * 2.6); f.ar.rotation.x = -1.5 + w * .12; f.al.rotation.x = -1.5 - w * .12; f.ll.rotation.x = w * .4; f.lr.rotation.x = -w * .4; f.head.rotation.z = .22; f.root.rotation.z = w * .05; },   // zombie
-  (f, t) => { f.ar.rotation.z = PI / 2; f.al.rotation.z = -PI / 2; f.root.rotation.y = CALM ? 0 : t * 1.5; f.root.position.y = (3 + Math.sin(t * 2) * 1.5) * PX; },                                     // T-póza ve vzduchu
-  (f, t) => { const w = Math.sin(t * 1.7) * .06; f.root.rotation.z = PI + w; f.root.position.y = 34 * PX; f.ar.rotation.z = PI - .12; f.al.rotation.z = PI + .12; f.ll.rotation.z = -.4 - w * 2; f.lr.rotation.z = .4 - w * 2; f.head.rotation.x = -.25; },   // stojka
-  (f, t) => { const k = Math.max(0, Math.sin(t * 2.4)); f.root.rotation.z = .1 + k * .22; f.lr.rotation.z = .35 + k * 1.2; f.ll.rotation.z = -.1 - k * .22; f.ar.rotation.set(-1.2, 0, -.5); f.al.rotation.set(-1.5, 0, .35); f.root.position.y = .2 * PX; },   // karate
-  (f, t) => { f.root.rotation.z = -PI / 2; f.root.position.set(-16 * PX, 8 * PX, 0); f.ar.rotation.z = PI - .1; f.al.rotation.z = -.05 + Math.sin(t * 1.3) * .05; f.lr.rotation.x = -.25; f.ll.rotation.x = .1; f.head.rotation.z = -.12 + Math.sin(t * 1.3) * .03; },   // spí na boku
-  (f, t) => { f.ar.rotation.z = 2.95; f.al.rotation.set(0, 0, -.7); f.lr.rotation.x = -.45; f.ll.rotation.x = .35; f.head.rotation.x = -.2; f.root.position.y = (1 + Math.sin(t * 2) * 1.2) * PX; f.root.rotation.z = -.1; },   // superhrdina
-  (f, t) => { const w = Math.sin(t * 6); f.root.position.y = Math.abs(w) * 3 * PX; f.root.rotation.y = w * .3; f.ar.rotation.z = 1.9 + w * .8; f.al.rotation.z = -1.9 + w * .8; f.lr.rotation.z = .1 + Math.max(0, w) * .5; f.ll.rotation.z = -.1 + Math.min(0, w) * .5; },   // tančí (síň vítězů)
+// tanečky: f = klouby postavy, b = doba v rytmu hudby (celé číslo = úder); úhly v radiánech, výška v kostičkách
+let beatOf = t => t * 130 / 60;                        // hra sem dosadí skutečný rytmus hudby
+const PI = Math.PI, hop = b => Math.abs(Math.sin(PI * b)), sway = b => Math.sin(PI * b), snap = b => Math.tanh(Math.sin(PI * b) * 4), mix = (x, y, k) => x + (y - x) * k;
+const POSES = [
+  (f, b) => { const w = snap(b); f.ar.rotation.set(-.5, 0, .1 + w * .8); f.al.rotation.set(.5, 0, -.1 + w * .8); f.root.rotation.z = -w * .1; f.root.position.x = -w * 2 * PX; f.head.rotation.z = w * .12; f.ll.rotation.z = -.1 + w * .1; f.lr.rotation.z = .1 + w * .1; },   // floss
+  (f, b) => { const h = hop(b); f.root.position.y = h * 5 * PX; f.ar.rotation.z = .5 + h * 2.2; f.al.rotation.z = -.5 - h * 2.2; f.ll.rotation.z = -.05 - h * .4; f.lr.rotation.z = .05 + h * .4; },   // panák
+  (f, b) => { const u = (snap(b / 2) + 1) / 2; f.ar.rotation.set(mix(-.55, 0, u), 0, mix(-2.1, 1.95, u)); f.al.rotation.set(mix(0, -.55, u), 0, mix(-1.95, 2.1, u)); f.head.rotation.set(.32, mix(.3, -.3, u), mix(-.42, .42, u)); f.lr.rotation.z = .2; f.ll.rotation.z = -.2; f.root.position.y = hop(b) * 1.5 * PX; },   // dab na obě strany
+  (f, b) => { const w = sway(b); f.root.position.y = -10 * PX; f.ll.rotation.set(-1.5 - hop(b) * .25, 0, -.22); f.lr.rotation.set(-1.5 - hop(b + .5) * .25, 0, .22); f.ar.rotation.z = 2.6 + w * .4; f.al.rotation.z = -2.6 + w * .4; f.head.rotation.z = -w * .28; },   // tanec v sedě
+  (f, b) => { const w = sway(b); f.ll.rotation.x = w * .75; f.lr.rotation.x = -w * .75; f.ar.rotation.x = w * 1.3 - .3; f.al.rotation.x = -w * 1.3 - .3; f.root.position.y = hop(b) * 2.5 * PX; f.root.rotation.x = .08; f.head.rotation.x = Math.abs(w) * .15; },   // běh na místě
+  (f, b) => { const w = snap(b / 2); f.ar.rotation.x = -1.5 + sway(b) * .3; f.al.rotation.x = -1.5 - sway(b) * .3; f.root.rotation.y = w * .6; f.head.rotation.z = w * .35; f.ll.rotation.x = sway(b) * .3; f.lr.rotation.x = -sway(b) * .3; f.root.position.x = w * 3 * PX; },   // zombie tanec
+  (f, b) => { const q = b / 4, i = Math.floor(q); f.root.rotation.y = (i + smooth(.5, 1, q - i)) * TAU; f.ar.rotation.z = PI / 2 + sway(b) * .45; f.al.rotation.z = -PI / 2 + Math.sin(PI * b + 1.2) * .45; f.root.position.y = hop(b) * 2.5 * PX; f.head.rotation.z = sway(b) * .15; },   // vlna rukama a otočka
+  (f, b) => { const w = sway(b); f.root.rotation.z = PI + w * .07; f.root.position.y = (34 + hop(b) * 1.5) * PX; f.ar.rotation.z = PI - .12; f.al.rotation.z = PI + .12; f.ll.rotation.set(w * .5, 0, -.35 - hop(b) * .4); f.lr.rotation.set(-w * .5, 0, .35 + hop(b) * .4); f.head.rotation.x = -.25; },   // tanec ve stojce
+  (f, b) => { const w = sway(b), r = Math.max(0, w), l = Math.max(0, -w); f.lr.rotation.z = .08 + r * 1.15; f.ll.rotation.z = -.08 - l * 1.15; f.root.rotation.z = (r - l) * .2; f.ar.rotation.z = .4 + l * 1.7; f.al.rotation.z = -.4 - r * 1.7; f.root.position.y = Math.abs(w) * 2 * PX; f.head.rotation.z = (l - r) * .15; },   // kopy do stran
+  (f, b) => { const g = b * PI / 2; f.root.rotation.set(-PI / 2, 0, g); f.root.position.set(16 * Math.sin(g) * PX, 4.2 * PX, 16 * Math.cos(g) * PX); f.ar.rotation.z = 1.4; f.al.rotation.z = -1.4; f.ll.rotation.set(-.25 - hop(b) * .8, 0, -.45); f.lr.rotation.set(-.25 - hop(b + .5) * .8, 0, .45); },   // breakdance na zádech
+  (f, b) => { const u = (snap(b) + 1) / 2, w = snap(b); f.ar.rotation.set(mix(-.5, 0, u), 0, mix(-.7, 2.55, u)); f.al.rotation.z = -.75; f.root.rotation.z = w * .08; f.root.position.x = w * 1.5 * PX; f.lr.rotation.z = .25; f.ll.rotation.z = -.12 - u * .1; f.head.rotation.set(-.1, mix(-.3, .3, u), 0); },   // disko
+  (f, b) => { const w = sway(b); f.root.position.y = hop(b) * 3 * PX; f.root.rotation.y = w * .3; f.ar.rotation.z = 1.9 + w * .8; f.al.rotation.z = -1.9 + w * .8; },   // tančí v poháru
 ];
 function makeFigure(pose, x, z, turn, scale = 1) {
   if (!figTex) return null;
@@ -5499,7 +5501,7 @@ function makeFigure(pose, x, z, turn, scale = 1) {
   const f = { group, root,
     head: joint(0, 24, figPart(mat, 8, 8, 8, [[20, 1, 1, 8], [13, 1, 1, 8], [14, 1, 4, 1], [13, 8, 2, 1], [13, 1, 8, 8], [13, 1, 1, 3]]), 4),
     al: joint(-6, 22, limb(9, 9, 20), -4), ar: joint(6, 22, limb(21, 9, 20), -4), ll: joint(-2, 12, limb(13, 21, 32), -6), lr: joint(2, 12, limb(17, 21, 32), -6),
-    update(t) { POSES[pose](f, CALM ? 1 : t); } };
+    update(t) { POSES[pose](f, CALM ? .5 : beatOf(t)); } };
   f.update(0); return f;
 }
 
@@ -5907,7 +5909,7 @@ const game = { state: 'load', room: null, next: null, index: 0, time: 0, running
 
 /* ---------- zvuk: vše se syntetizuje přímo v prohlížeči ---------- */
 const sound = (() => {
-  let ctx, master, wet, noiseBuf, pad, muted = false; const voices = {}, lastVoice = {};
+  let ctx, master, wet, noiseBuf, pad, padGain, muted = false, loop = null, music = null, wantMusic = false; const voices = {}, lastVoice = {};
   try { muted = localStorage.getItem('kromdvere-ticho') === '1'; } catch {}
   function start() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
@@ -5925,12 +5927,56 @@ const sound = (() => {
     const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 320; f.Q.value = 3; const g = ctx.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(.075, ctx.currentTime + 4);
     const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = .07; lg.gain.value = 170; lfo.connect(lg).connect(f.frequency); lfo.start();
     pad = [1, 1.004, 1.5, 2.003, .5].map((r, i) => { const o = ctx.createOscillator(); o.type = i === 4 ? 'sine' : 'sawtooth'; o.frequency.value = 55 * r; o.connect(f); o.start(); return { o, r }; });
-    f.connect(g); g.connect(master); g.connect(wet);
+    f.connect(g); g.connect(master); g.connect(wet); padGain = g;
+    makeLoop().then(x => { loop = x; if (wantMusic) playMusic(); }).catch(() => {});
   }
+  /* taneční hudba: vlastní osmitaktová smyčka, 130 úderů za minutu, složená z oscilátorů */
+  const SPB = 60 / 130, BEATS = 32;
+  async function makeLoop() {
+    const SR = 44100, len = Math.round(BEATS * SPB * SR), c = new OfflineAudioContext(2, len + SR, SR), S = SPB / 4, bus = c.createGain(); bus.connect(c.destination);
+    const nb = c.createBuffer(1, SR, SR), nd = nb.getChannelData(0); for (let i = 0; i < SR; i++) nd[i] = Math.random() * 2 - 1;
+    const env = (t, v, d, to = bus, pan = 0) => { const g = c.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); if (pan) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p).connect(to); } else g.connect(to); return g; };
+    const osc = (t, d, type, fr, dest, to, glide = d) => { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(fr, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + glide); o.connect(dest); o.start(t); o.stop(t + d); };
+    const hiss = (t, v, d, fr, type, q = 1, pan = 0) => { const o = c.createBufferSource(), b = c.createBiquadFilter(); o.buffer = nb; b.type = type; b.frequency.value = fr; b.Q.value = q; o.connect(b).connect(env(t, v, d, bus, pan)); o.start(t, Math.random() * .4); o.stop(t + d); };
+    const kick = t => osc(t, .32, 'sine', 170, env(t, .95, .32), 44, .11);
+    const clap = t => { for (const x of [0, .012, .026]) hiss(t + x, .38, .15, 1700, 'bandpass', .9); };
+    const drive = c.createWaveShaper(); drive.curve = Float32Array.from({ length: 257 }, (_, i) => Math.tanh((i / 128 - 1) * 2.2)); const bassOut = c.createGain(); bassOut.gain.value = .5; drive.connect(bassOut).connect(bus);
+    const bass = (t, n, d) => osc(t, d, 'sine', 55 * 2 ** (n / 12) * 1.5, env(t, .8, d, drive), 55 * 2 ** (n / 12), .05);
+    const bellF = c.createBiquadFilter(); bellF.type = 'bandpass'; bellF.frequency.value = 1500; bellF.Q.value = .8; bellF.connect(bus);
+    const echo = c.createDelay(1), eg = c.createGain(); echo.delayTime.value = S * 3; eg.gain.value = .28; bellF.connect(echo); echo.connect(eg).connect(echo); eg.connect(bus);
+    const bell = (t, n) => { const fr = 440 * 2 ** (n / 12); osc(t, .3, 'square', fr, env(t, .3, .3, bellF)); osc(t, .22, 'square', fr * 1.5, env(t, .16, .22, bellF)); };
+    const stab = (t, r) => [0, 7, 12, r === 0 || r === -5 ? 15 : 16].forEach((n, i) => osc(t, .2, 'sawtooth', 220 * 2 ** ((r + n) / 12), env(t, .045, .2, bus, i & 1 ? .5 : -.5)));
+    const roots = [0, 0, -4, -2, 0, 0, -4, -5], A = [[0, 0], [3, 0], [6, 7], [8, 5], [11, 3], [14, 2]], B = [[0, 3], [3, 5], [6, 3], [8, 0], [11, -2], [13, 2]], C = [[0, 8], [3, 7], [6, 5], [8, 3], [10, 5], [12, 7]], D = [[0, 10], [3, 8], [6, 7], [8, 3], [11, 2], [14, -1]];
+    for (const [bar, mel] of [A, B, C, D, A, B, C, D].entries()) {
+      await new Promise(r => setTimeout(r, 30));       // po taktech, ať se hra nezasekne
+      const t = bar * 16 * S, r = roots[bar];
+      for (const k of bar % 4 === 3 ? [0, 4, 8, 11, 14] : [0, 4, 8, 12]) kick(t + k * S);
+      clap(t + 4 * S); clap(t + 12 * S); if (bar === 7) clap(t + 15 * S);
+      for (let i = 0; i < 16; i++) if (i % 2 === 0 || (bar & 1 && i > 12)) hiss(t + i * S, i % 4 === 2 ? .2 : .09, i % 4 === 2 ? .11 : .04, 8000, 'highpass', 1, i & 2 ? .25 : -.25);
+      for (const [k, n, d] of [[0, 0, .55], [6, 0, .28], [10, 12, .22], [12, 0, .4]]) bass(t + k * S, r + n, d);
+      for (const k of [2, 6, 10, 14]) stab(t + k * S, r);
+      mel.forEach(([k, n]) => { bell(t + k * S, n); if (bar > 3) bell(t + k * S, n + 12); });
+    }
+    const x = await c.startRendering(), o = ctx.createBuffer(2, len, SR); let peak = 0;
+    for (let ch = 0; ch < 2; ch++) { const i = x.getChannelData(ch), q = o.getChannelData(ch); q.set(i.subarray(0, len)); for (let k = len; k < i.length; k++) q[k - len] += i[k]; for (const v of q) peak = Math.max(peak, Math.abs(v)); }   // dozvuk konce navazuje na začátek
+    for (let ch = 0; ch < 2; ch++) { const q = o.getChannelData(ch); for (let k = 0; k < len; k++) q[k] *= .9 / peak; }
+    return o;
+  }
+  const MUSIC_V = .7;
+  function playMusic() {
+    wantMusic = true; if (!ctx || !loop || music) return; const o = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + .03;
+    o.buffer = loop; o.loop = true; g.gain.value = MUSIC_V; o.connect(g).connect(master); o.start(t); music = { o, g, t }; padGain.gain.cancelScheduledValues(t); padGain.gain.setTargetAtTime(.012, t, .3);
+  }
+  function stopMusic() {                               // po chybě hudba „zpomalí“ jako vypnutý gramofon
+    wantMusic = false; if (!music) return; const { o, g } = music, t = ctx.currentTime; music = null;
+    o.playbackRate.setValueAtTime(1, t); o.playbackRate.linearRampToValueAtTime(.3, t + .55); g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t + .15, .13); o.stop(t + 1); padGain.gain.setTargetAtTime(.075, t, 1);
+  }
+  function duck(t, d, k = .35) { if (!music) return; const g = music.g.gain, s = ctx.currentTime + t; g.setTargetAtTime(MUSIC_V * k, s, .04); g.setTargetAtTime(MUSIC_V, s + d, .18); }   // ztiší hudbu pod hláškou
+  document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
   function voice(name, t = 0, v = 1.5) {
     if (!ctx || !voices[name]) return; const o = ctx.createBufferSource(), g = ctx.createGain();
     const rest = voices[name].filter(b => b !== lastVoice[name]), all = rest.length ? rest : voices[name];   // náhodně, ale nikdy dvakrát po sobě totéž
-    o.buffer = lastVoice[name] = all[Math.random() * all.length | 0]; g.gain.value = v; o.connect(g); out(g, .12); o.start(ctx.currentTime + t);
+    o.buffer = lastVoice[name] = all[Math.random() * all.length | 0]; g.gain.value = v; o.connect(g); out(g, .12); o.start(ctx.currentTime + t); duck(t, o.buffer.duration);
   }
   const out = (g, w) => { g.connect(master); if (w) { const s = ctx.createGain(); s.gain.value = w; g.connect(s).connect(wet); } };
   function tone(freq, { t = 0, d = .3, type = 'sine', v = .2, to, w = .4, a = .005 } = {}) {
@@ -5946,7 +5992,9 @@ const sound = (() => {
     o.connect(b).connect(g); out(g, w); o.start(s, Math.random()); o.stop(s + d + .05);
   }
   return {
-    start, voice, get muted() { return muted; },
+    start, voice, playMusic, stopMusic, get loop() { return loop; }, get playing() { return !!music; },
+    beat(t) { return music && ctx.state === 'running' ? Math.max(0, ctx.currentTime - music.t) / SPB : t / SPB; },
+    get muted() { return muted; },
     toggle() { muted = !muted; start(); if (master) master.gain.setTargetAtTime(muted ? 0 : .8, ctx.currentTime, .03); try { localStorage.setItem('kromdvere-ticho', muted ? '1' : '0'); } catch {} return muted; },
     mood(i) { if (pad) { const root = 55 * Math.pow(2, [0, 3, -2, 5, 1, 7, -4, 3, 0, -2, 5, 0][i % 12] / 12); pad.forEach(p => p.o.frequency.setTargetAtTime(root * p.r, ctx.currentTime, 1.2)); } },
     key() { tone(rand(900, 1200), { d: .05, type: 'square', v: .025, w: .1 }); },
@@ -5974,9 +6022,10 @@ const sound = (() => {
     travel() { noise({ d: 2.2, f: 180, to: 900, v: .2, a: 1, q: .6 }); for (let i = 0; i < 5; i++) { noise({ t: .25 + i * .42, d: .09, f: 190, v: .28, q: 1.2 }); tone(62, { t: .25 + i * .42, d: .1, to: 40, v: .2 }); } },
     lose() {
       noise({ d: .5, f: 900, to: 90, v: .5, type: 'lowpass' }); tone(80, { d: .9, to: 28, v: .7 });
-      tone(147, { d: 1.5, to: 73, type: 'sawtooth', v: voices.spatne ? .04 : .12, w: .6 }); this.siren(); voice('spatne', .3);
+      tone(147, { d: 1.5, to: 73, type: 'sawtooth', v: voices.spatne ? .04 : .12, w: .6 }); stopMusic(); this.siren(); voice('spatne', .3);
     },
     win() {
+      duck(0, 2.1, .2);
       const m = [[523, 0], [523, .14], [523, .28], [698, .42], [880, .72], [784, .95], [880, 1.12], [1046, 1.35]];
       m.forEach(([f, t], i) => { const d = i === 7 ? 2.4 : .34; tone(f, { t, d, type: 'sawtooth', v: .1, w: .9 }); tone(f / 2, { t, d, type: 'triangle', v: .16, w: .6 }); tone(f * 1.5, { t, d, type: 'triangle', v: .05, w: .9 }); });
       [349, 440, 523, 698].forEach(f => tone(f, { t: 1.35, d: 3, type: 'sawtooth', v: .045, a: .15, w: 1 })); tone(87, { t: 1.35, d: 2.5, to: 85, v: .4 });
@@ -5985,6 +6034,8 @@ const sound = (() => {
     },
   };
 })();
+
+beatOf = t => sound.beat(t);                           // postavička tančí přesně do hudby
 
 /* ---------- animace ---------- */
 const tweens = new Set();
@@ -6069,7 +6120,7 @@ async function travel(from, to, doorX, dur) {          // průjezd kamery dveřm
 }
 function onArrive(to) {
   sound.mood(to.index ?? 11);
-  if (to.kind === 'room') { game.index = to.index; showQuestion(); }
+  sound.playMusic(); if (to.kind === 'room') { game.index = to.index; showQuestion(); }
 }
 function beginRoom() {
   game.state = 'play'; game.running = true; layoutCheck(); labelButtons(); pointerCheck();
@@ -6142,7 +6193,7 @@ async function fail(d) {
 async function restart() {                             // zpět do první místnosti, bez nového zadání kódu
   dropNext(); game.room.dispose();
   game.correct = 0; game.index = 0; game.time = 0; lastSides = []; game.order = vylosuj(game.order); cam.shake = 0;
-  const r = game.room = buildRoom(0, 0, 0, { w: DOOR_W + .36, h: DOOR_H + .2 }); rigs[rig].level = 0; attachRig(r).level = 1; setMood(r.th, r.th, 0); sound.mood(0);
+  const r = game.room = buildRoom(0, 0, 0, { w: DOOR_W + .36, h: DOOR_H + .2 }); rigs[rig].level = 0; attachRig(r).level = 1; setMood(r.th, r.th, 0); sound.mood(0); sound.playMusic();
   const q = restPose(r), z0 = r.D + 2; applyPose(q); cam.p.z = z0; setProgress(0); renderHud(); showQuestion(); $('hud').classList.add('je');
   tween(.6, p => lens.uniforms.uFade.value = p, ease.out);
   await tween(1.5, p => { cam.p.z = THREE.MathUtils.lerp(z0, q.p.z, p); }, ease.out); applyPose(restPose(r)); beginRoom();
