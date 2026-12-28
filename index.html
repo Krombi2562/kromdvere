@@ -5706,23 +5706,28 @@ const PRISTUPOVY_KOD = 'krombinej';
 const MISTNOSTI = 11;                                  // kolik otázek se vylosuje do jednoho pokusu
 // [otázka, správná odpověď, špatná odpověď] – pořadí i strany dveří se losují
 const OTAZKY = [
-  // pravda / nepravda
-  ['Po vypnutí počítače se obsah RAM smaže.', 'Pravda', 'Nepravda'],
-  ['Tampon se má měnit nejpozději po 8 hodinách.', 'Pravda', 'Nepravda'],
-  ['SSD má uvnitř rotující plotny.', 'Nepravda', 'Pravda'],
-  ['Menstruační cyklus trvá u všech přesně 28 dní.', 'Nepravda', 'Pravda'],
-  ['Procesor s více jádry je vždy rychlejší než procesor s méně jádry.', 'Nepravda', 'Pravda'],
-  ['Během menstruace se dá normálně sportovat i plavat.', 'Pravda', 'Nepravda'],
-  ['1 bajt má 8 bitů.', 'Pravda', 'Nepravda'],
-  ['Vložka se zavádí dovnitř do pochvy.', 'Nepravda', 'Pravda'],
-  ['Počítač může fungovat i bez samostatné grafické karty.', 'Pravda', 'Nepravda'],
-  ['Při menstruaci se nedá otěhotnět.', 'Nepravda', 'Pravda'],
-  ['Monitor se 144 Hz sám o sobě zvýší FPS ve hře.', 'Nepravda', 'Pravda'],
-  ['Menstruační kalíšek se dá používat opakovaně.', 'Pravda', 'Nepravda'],
-  ['Teplovodivá pasta patří mezi procesor a chladič.', 'Pravda', 'Nepravda'],
-  ['Tampon se může v těle ztratit.', 'Nepravda', 'Pravda'],
-  ['32bitové Windows dokážou naplno využít 16 GB RAM.', 'Nepravda', 'Pravda'],
-  ['První menstruace nejčastěji přichází mezi 10. a 15. rokem.', 'Pravda', 'Nepravda'],
+  // počítače
+  ['DDR5 paměť pasuje i do slotu pro DDR4.', 'Nepravda', 'Pravda'],
+  ['RAID 0 ochrání data, když selže jeden disk.', 'Nepravda', 'Pravda'],
+  ['1 GiB je víc než 1 GB.', 'Pravda', 'Nepravda'],
+  ['IPv6 adresa má 128 bitů.', 'Pravda', 'Nepravda'],
+  ['HTTPS standardně používá port 443.', 'Pravda', 'Nepravda'],
+  ['L1 cache procesoru bývá větší než L3 cache.', 'Nepravda', 'Pravda'],
+  ['NVMe SSD komunikuje přes PCI Express.', 'Pravda', 'Nepravda'],
+  ['Číslo 255 se v šestnáctkové soustavě píše FF.', 'Pravda', 'Nepravda'],
+  ['Protokol UDP zaručuje doručení všech paketů.', 'Nepravda', 'Pravda'],
+  ['Hashování je totéž co šifrování.', 'Nepravda', 'Pravda'],
+  // ženské zdraví
+  ['Ovulace nastává vždy přesně 14. den cyklu.', 'Nepravda', 'Pravda'],
+  ['Vajíčko po ovulaci přežije asi 12 až 24 hodin.', 'Pravda', 'Nepravda'],
+  ['Spermie můžou v těle ženy přežít až 5 dní.', 'Pravda', 'Nepravda'],
+  ['Po ovulaci stoupá hladina progesteronu.', 'Pravda', 'Nepravda'],
+  ['Ovulaci spouští prudký vzestup hormonu LH.', 'Pravda', 'Nepravda'],
+  ['Menstruační krev obsahuje jen čistou krev.', 'Nepravda', 'Pravda'],
+  ['Silné bolesti při menstruaci jsou vždy normální.', 'Nepravda', 'Pravda'],
+  ['Po menopauze se menstruace běžně vrací.', 'Nepravda', 'Pravda'],
+  ['Žena se rodí se zásobou vajíček na celý život.', 'Pravda', 'Nepravda'],
+  ['Antikoncepční pilulka chrání i před pohlavními nemocemi.', 'Nepravda', 'Pravda'],
 ];
 
 const zamichej = pole => { const p = [...pole]; for (let i = p.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [p[i], p[j]] = [p[j], p[i]]; } return p; };
