@@ -54,6 +54,30 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #kod-panel.povoleno #kod-stav{color:var(--zel)}
 @keyframes tras{10%,90%{transform:translateX(-3px)}20%,80%{transform:translateX(6px)}30%,50%,70%{transform:translateX(-12px)}40%,60%{transform:translateX(12px)}}
 
+/* přezdívka a žebříček */
+#kod-panel .hrac{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #33295c}
+#kod-panel .hrac label{margin:0;font-size:15px;color:var(--dim)}
+#jmeno{width:100%;min-width:0;height:44px;padding:0 10px;border:1.5px solid #5a4b95;border-radius:0;background:#0d0820;color:#fff;font:700 18px Tektur,sans-serif;text-align:center;outline:0;-webkit-user-select:text;user-select:text}
+#jmeno:focus{border-color:var(--modra);box-shadow:0 0 0 3px rgba(53,184,255,.28)}
+#i-zebricek{position:fixed;top:calc(16px + var(--t));left:calc(18px + var(--l));height:44px;padding:0 18px;background:rgba(18,11,42,.85);color:var(--zlata);font:800 16px Tektur,sans-serif;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+#i-zebricek:hover{background:var(--fial);color:#fff}
+#zebricek{margin:auto;padding:2px;border:0;width:min(560px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 28px);background:var(--zlata);color:var(--ink);clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);overflow:hidden}
+#zebricek::backdrop{background:rgba(5,3,12,.78)}
+.z-okno{display:flex;flex-direction:column;max-height:calc(100dvh - 32px);padding:22px 24px 20px;overflow:auto;background:#0c0719;clip-path:polygon(19px 0,100% 0,100% calc(100% - 19px),calc(100% - 19px) 100%,0 100%,0 19px)}
+#zebricek h2{text-align:center;font:900 30px/1.1 Tektur,sans-serif;color:var(--zlata)}
+#z-stav{margin:6px 0 12px;text-align:center;font-size:15px;color:var(--dim)}
+#zebricek table{width:100%;border-collapse:collapse;font-size:17px}
+#zebricek th{padding:0 8px 6px;text-align:left;font-size:14px;font-weight:500;color:var(--dim)}
+#zebricek td{padding:7px 8px;border-top:1px solid #2a2148}
+#zebricek td:nth-child(2){font-weight:700;font-family:Tektur,sans-serif;overflow-wrap:anywhere;width:55%}
+#zebricek td:nth-child(n+3),#zebricek th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#zebricek .prvni td{color:var(--zlata)}#zebricek .ja td{background:rgba(122,60,255,.32)}
+#z-zavrit{position:sticky;bottom:0;align-self:center;margin-top:16px;height:50px;flex:none;padding:0 34px;background:var(--fial);color:#fff;font:800 18px Tektur,sans-serif;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+#z-zavrit:hover{background:#9560ff}
+.tlacitka{display:flex;flex-wrap:wrap;gap:12px}
+#v-zebricek{height:clamp(46px,9vh,62px);padding:0 24px;background:var(--fial);color:#fff;font:800 clamp(16px,2.7vh,21px) Tektur,sans-serif;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+#v-zebricek:hover{background:#9560ff}
+
 /* fotka před začátkem hry */
 #foto{position:fixed;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;gap:clamp(10px,2.4vh,22px);padding:calc(14px + var(--t)) calc(14px + var(--r)) calc(14px + var(--b)) calc(14px + var(--l));background:rgba(5,3,12,.74);opacity:0;transition:opacity .35s}
 #foto.je{opacity:1}
@@ -120,7 +144,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
 @media(max-aspect-ratio:115/100){
   #vyhra{align-content:end;justify-items:center;text-align:center;padding:0 calc(18px + var(--r)) calc(3.5vh + var(--b)) calc(18px + var(--l));background:linear-gradient(transparent 42%,rgba(10,5,20,.88) 62%)}
-  #vyhra h2{font-size:clamp(25px,min(8.2vw,5.4vh),64px)}#vyhra dl{width:100%;max-width:520px;grid-template-columns:1fr 1fr;justify-content:stretch}#znovu{justify-self:center}
+  #vyhra h2{font-size:clamp(25px,min(8.2vw,5.4vh),64px)}#vyhra dl{width:100%;max-width:520px;grid-template-columns:1fr 1fr;justify-content:stretch}.tlacitka{justify-content:center}#znovu{padding:0 26px}
 }
 @media(max-width:700px) and (orientation:portrait){
   #hud{padding-inline:calc(16px + var(--l)) calc(16px + var(--r))}
@@ -131,7 +155,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 }
 @media(max-height:480px) and (orientation:landscape){
   #intro{padding-bottom:calc(8px + var(--b))}#kod-panel{width:min(560px,100%);padding:10px 20px 4px;display:grid;grid-template-columns:1fr 170px;gap:0 12px}
-  #kod-panel label,#kod-stav{grid-column:1/-1;margin:0 0 5px}#kod{height:46px}#kod-panel button{height:46px;margin:0}#kod-stav{margin:4px 0 0;min-height:22px}
+  #kod-panel .hrac{grid-column:1/-1;margin:0 0 6px;padding:0 0 6px}#jmeno{height:36px}#kod-panel label,#kod-stav{grid-column:1/-1;margin:0 0 5px}#kod-panel .hrac label{grid-column:auto;margin:0}
+  .z-okno{padding:12px 20px}#zebricek td{padding:4px 8px}#z-zavrit{height:44px;margin-top:10px}#i-zebricek{top:calc(6px + var(--t))}#kod{height:46px}#kod-panel button{height:46px;margin:0}#kod-stav{margin:4px 0 0;min-height:22px}
   #hud{padding-top:calc(6px + var(--t));padding-bottom:26px}.lista{gap:16px}#zvuk,#cela{top:calc(6px + var(--t))}#postup{font-size:24px}#otazka{margin-top:-4px}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
@@ -144,12 +169,23 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
 <div id="intro">
   <form id="kod-panel" autocomplete="off" novalidate>
+    <div class="hrac"><label for="jmeno">Přezdívka do žebříčku</label><input id="jmeno" type="text" maxlength="16" autocomplete="nickname" autocorrect="off" spellcheck="false" enterkeyhint="next"></div>
     <label for="kod">Zadej přístupový kód</label>
     <input id="kod" type="text" maxlength="24" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="kod-stav">
     <button type="submit">VSTOUPIT</button>
     <p id="kod-stav" role="status"></p>
   </form>
+  <button id="i-zebricek" type="button">ŽEBŘÍČEK</button>
 </div>
+
+<dialog id="zebricek" aria-labelledby="z-nadpis">
+  <div class="z-okno">
+    <h2 id="z-nadpis">ŽEBŘÍČEK</h2>
+    <p id="z-stav" role="status"></p>
+    <table><thead><tr><th scope="col">Místo</th><th scope="col">Hráč</th><th scope="col">Pokusy</th><th scope="col">Čas</th></tr></thead><tbody id="z-radky"></tbody></table>
+    <button id="z-zavrit" type="button">ZAVŘÍT</button>
+  </div>
+</dialog>
 
 <div id="foto" role="dialog" aria-modal="true" aria-label="Fotka před začátkem hry" hidden>
   <figure>
@@ -186,7 +222,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     <div><dt>Nejlepší čas <b id="v-novy">Nový rekord!</b></dt><dd id="v-rekord">00:00</dd></div>
     <div><dt>Úspěšnost</dt><dd id="v-procenta">100 %</dd></div>
   </dl>
-  <button id="znovu" type="button">HRÁT ZNOVU</button>
+  <div class="tlacitka"><button id="znovu" type="button">HRÁT ZNOVU</button><button id="v-zebricek" type="button">ŽEBŘÍČEK</button></div>
 </div>
 <p id="hlaseni" class="jen-ctecka" role="status"></p>
 
@@ -6029,7 +6065,7 @@ function victory(r) {
   tween(.9, p => { lens.uniforms.uFC.value.set('#ffd27a'); lens.uniforms.uFlash.value = CALM ? 0 : .75 * (1 - p); }, ease.out);
   $('v-chyby').textContent = game.errors; $('v-cas').textContent = clock(game.time, true); $('v-pokusy').textContent = game.attempt;
   const old = best.get(), rec = !old || game.time < old; if (rec) best.set(game.time);
-  $('v-rekord').textContent = clock(rec ? game.time : old, true); $('v-novy').hidden = !rec;
+  $('v-rekord').textContent = clock(rec ? game.time : old, true); $('v-novy').hidden = !rec; board.submit(game.time, game.attempt);
   const total = game.errors + tally.right; $('v-procenta').textContent = (tally.right / total * 100).toLocaleString('cs-CZ', { maximumFractionDigits: 1 }) + ' %';
   $('vyhra').hidden = false; requestAnimationFrame(() => $('vyhra').classList.add('je')); setTimeout(() => $('znovu').focus({ preventScroll: true }), 900);
 }
@@ -6044,6 +6080,59 @@ const best = {
   get() { try { const v = parseFloat(localStorage.getItem('kromdvere-nejlepsi-cas')); if (v > 0) return v; } catch {} return this.mem; },
   set(v) { this.mem = v; try { localStorage.setItem('kromdvere-nejlepsi-cas', v.toFixed(3)); } catch {} },
 };
+
+/* ---------- přezdívka a žebříček ---------- */
+// Adresa databáze Firebase (Realtime Database), např. 'https://nazev-default-rtdb.europe-west1.firebasedatabase.app'.
+// Prázdná = žebříček jen v tomto prohlížeči.
+const ONLINE = { url: '' };
+const store = { get(k) { try { return localStorage.getItem('kromdvere-' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('kromdvere-' + k, v); } catch {} } };
+const cleanName = v => String(v ?? '').replace(/[^\p{L}\p{N} _-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16).trim();
+const nameKey = v => v.toLowerCase();
+const player = {
+  get name() { return cleanName($('jmeno').value) || this.spare; },
+  spare: 'Hráč ' + (1000 + Math.random() * 9000 | 0),
+  init() { const old = cleanName(store.get('jmeno')); if (!old) store.set('jmeno', this.spare); else this.spare = old; $('jmeno').value = this.spare; },   // příště se vyplní samo
+  save() { const n = this.name; $('jmeno').value = n; store.set('jmeno', n); return n; },
+};
+const board = {
+  valid: list => (Array.isArray(list) ? list : []).filter(r => r && cleanName(r.jmeno) && Number.isFinite(r.cas) && r.cas > 0).map(r => ({ jmeno: cleanName(r.jmeno), cas: r.cas, pokusy: Math.max(1, r.pokusy | 0), ceka: !!r.ceka })).sort((a, b) => a.cas - b.cas),
+  local() { try { return this.valid(JSON.parse(store.get('zebricek') || '[]')); } catch { return []; } },
+  keep(r) {                                            // každý hráč má v žebříčku jen svůj nejlepší čas
+    const all = this.local(), old = all.find(x => nameKey(x.jmeno) === nameKey(r.jmeno));
+    if (old && old.cas < r.cas) return; store.set('zebricek', JSON.stringify([...all.filter(x => x !== old), r].sort((a, b) => a.cas - b.cas).slice(0, 50)));
+  },
+  call(path, opt) { return fetch(ONLINE.url + path, { ...opt, signal: AbortSignal.timeout?.(8000), referrerPolicy: 'no-referrer', credentials: 'omit' }); },
+  async send() {                                       // odešle i výsledky, které minule kvůli výpadku neodešly
+    if (!ONLINE.url) return;
+    for (const r of this.local().filter(r => r.ceka)) {
+      const q = await this.call('/zebricek/' + encodeURIComponent(nameKey(r.jmeno)) + '.json', { method: 'PUT', body: JSON.stringify({ jmeno: r.jmeno, cas: r.cas, pokusy: r.pokusy }) });
+      if (q.ok || q.status === 401 || q.status === 403) this.keep({ ...r, ceka: false });   // odmítnuto = na webu už je lepší čas
+    }
+  },
+  async load() {
+    if (!ONLINE.url) return { list: this.local(), info: 'Nejlepší časy na tomto zařízení' };
+    try {
+      await this.send(); const q = await this.call('/zebricek.json?orderBy=%22cas%22&limitToFirst=100'); if (!q.ok) throw 0;
+      return { list: this.valid(Object.values(await q.json() || {})), info: 'Nejlepší časy všech hráčů' };
+    } catch { return { list: this.local(), info: 'Žebříček se nepodařilo načíst. Tohle jsou časy z tohoto prohlížeče.' }; }
+  },
+  async show() {
+    const d = $('zebricek'), body = $('z-radky'), me = nameKey(player.name); $('z-stav').textContent = 'Načítám…'; body.textContent = ''; if (!d.open) d.showModal();
+    const { list, info } = await this.load(), at = list.findIndex(r => nameKey(r.jmeno) === me), rows = list.slice(0, 10).map((r, i) => [r, i]);
+    if (at >= 10) rows.push([list[at], at]);
+    $('z-stav').textContent = list.length ? info : 'Zatím tu nikdo není. Projdi všech 11 dveří a buď první!'; body.textContent = '';
+    for (const [r, i] of rows) {
+      const tr = body.insertRow(); tr.className = (i ? '' : 'prvni') + (i === at ? ' ja' : '');
+      for (const v of [i + 1 + '.', r.jmeno, r.pokusy, clock(r.cas, true)]) tr.insertCell().textContent = v;
+    }
+  },
+  async submit(cas, pokusy) {
+    const b = $('v-zebricek'), jmeno = player.name; b.textContent = 'ŽEBŘÍČEK'; this.keep({ jmeno, cas: Math.round(cas * 1000) / 1000, pokusy, ceka: true });
+    const { list } = await this.load(), at = list.findIndex(r => nameKey(r.jmeno) === nameKey(jmeno)); if (at >= 0) b.textContent = `ŽEBŘÍČEK: ${at + 1}. MÍSTO`;
+  },
+};
+$('i-zebricek').addEventListener('click', () => board.show()); $('v-zebricek').addEventListener('click', () => board.show()); $('z-zavrit').addEventListener('click', () => $('zebricek').close());
+$('jmeno').addEventListener('focus', e => e.target.select()); $('jmeno').addEventListener('change', () => player.save()); player.init();
 
 /* ---------- HUD ---------- */
 const tally = { right: 0 };                            // všechny správné odpovědi napříč pokusy (pro úspěšnost)
@@ -6090,7 +6179,7 @@ const input = $('kod'), panel = $('kod-panel');
 input.addEventListener('input', () => { sound.start(); sound.key(); panel.classList.remove('spatne'); $('kod-stav').textContent = ''; });
 panel.addEventListener('submit', e => {
   e.preventDefault(); if (game.state !== 'intro') return; sound.start();
-  if (input.value.trim().toLowerCase() === PRISTUPOVY_KOD) return enterGame();
+  if (input.value.trim().toLowerCase() === PRISTUPOVY_KOD) { player.save(); return enterGame(); }
   panel.classList.remove('spatne'); void panel.offsetWidth; panel.classList.add('spatne'); $('kod-stav').textContent = input.value.trim() ? 'Nesprávný kód. Zkus to znovu.' : 'Nejdřív zadej kód.'; sound.denied(); cam.shake = .5; input.select();
 });
 function paintMute() { document.body.classList.toggle('ticho', sound.muted); $('zvuk').setAttribute('aria-label', sound.muted ? 'Zapnout zvuk' : 'Vypnout zvuk'); $('zvuk').title = sound.muted ? 'Zapnout zvuk' : 'Vypnout zvuk'; }
